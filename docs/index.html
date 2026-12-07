@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>先行研究サーベイ: 同一ブロックの分化と配線の学習 | emergent-structure</title>
+<meta name="description" content="同じ形のブロックを並べ、配線を学習させたときに役割分化・モジュール構造が生まれるかを調べる研究の先行事例リスト">
+<style>
+:root{
+  --bg:#fbfaf7; --fg:#1f2328; --muted:#5d636b; --line:#e3e0d8; --card:#ffffff;
+  --accent:#2a6f97; --accent-soft:#e6f0f6; --tag:#f1eee6;
+  --c-evo:#b5651d; --c-space:#2a6f97; --c-meas:#6a4c93; --c-emerge:#2e7d4f; --c-route:#a23b5a; --c-shared:#7a6a1f; --c-gate:#4a5560;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#16181b; --fg:#e6e6e3; --muted:#a2a7ad; --line:#2c3036; --card:#1d2024;
+    --accent:#7fb6d8; --accent-soft:#1e2b34; --tag:#262a2f;
+    --c-evo:#e0a06a; --c-space:#7fb6d8; --c-meas:#b69ad9; --c-emerge:#7cc79b; --c-route:#e08aa4; --c-shared:#d4c56f; --c-gate:#a9b3bd; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);
+  font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  line-height:1.8;font-size:16px}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:0 22px}
+header.top{border-bottom:1px solid var(--line);padding:56px 0 32px}
+.kicker{font-size:13px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+h1{font-size:30px;line-height:1.4;margin:.3em 0 .4em;font-weight:700}
+.lede{color:var(--muted);max-width:44em;margin:0}
+.meta{font-size:13px;color:var(--muted);margin-top:18px}
+nav.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px 18px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px;font-size:14px}
+nav.toc a{text-decoration:none;color:var(--muted)}
+@media (max-width:760px){nav.toc{position:static}}
+nav.toc a:hover{color:var(--fg)}
+section{padding:44px 0 8px}
+h2{font-size:22px;margin:0 0 .6em;padding-left:12px;border-left:4px solid var(--accent);line-height:1.45}
+h3{font-size:17px;margin:1.6em 0 .4em}
+.sec-intro{color:var(--muted);margin:-.2em 0 1.4em;max-width:48em}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr} h1{font-size:24px}}
+.stat{font-variant-numeric:tabular-nums}
+.stat b{font-size:22px;display:block;line-height:1.3}
+.stat span{font-size:13px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+@media (max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--card)}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:13px;white-space:nowrap}
+td.c{text-align:center}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.yes{color:var(--c-emerge);font-weight:700}
+.part{color:var(--c-evo)}
+.no{color:var(--muted)}
+.cat{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.evo{color:var(--c-evo)} .space{color:var(--c-space)} .meas{color:var(--c-meas)} .emerge{color:var(--c-emerge)}
+.route{color:var(--c-route)} .shared{color:var(--c-shared)} .gate{color:var(--c-gate)}
+article.paper{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 22px;margin:14px 0;border-left-width:4px}
+article.paper.evo{border-left-color:var(--c-evo)} article.paper.space{border-left-color:var(--c-space)}
+article.paper.meas{border-left-color:var(--c-meas)} article.paper.emerge{border-left-color:var(--c-emerge)}
+article.paper.route{border-left-color:var(--c-route)} article.paper.shared{border-left-color:var(--c-shared)}
+article.paper.gate{border-left-color:var(--c-gate)}
+article.paper{color:var(--fg)}
+.ptitle{font-size:16.5px;font-weight:700;line-height:1.5;margin:0}
+.pbib{font-size:13px;color:var(--muted);margin:4px 0 10px}
+.pbib a{margin-right:10px}
+dl.pd{margin:0;display:grid;grid-template-columns:7.5em 1fr;gap:4px 14px;font-size:15px}
+dl.pd dt{color:var(--muted);font-size:13px;padding-top:2px}
+dl.pd dd{margin:0}
+dd.rel{background:var(--accent-soft);border-radius:6px;padding:4px 10px}
+@media (max-width:600px){dl.pd{grid-template-columns:1fr} dl.pd dt{padding-top:8px}}
+.star{color:var(--c-evo);font-weight:700}
+ol.ideas li, ul.plain li{margin:.5em 0}
+.note{font-size:13px;color:var(--muted)}
+footer{border-top:1px solid var(--line);margin-top:56px;padding:26px 0 60px;font-size:13px;color:var(--muted)}
+code{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:.9em;background:var(--tag);padding:1px 5px;border-radius:4px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="kicker">emergent-structure / 先行研究サーベイ</div>
+    <h1>同じ形のブロックは、配線を学習すると役割を分けるか<br>― 先行事例リストと詳細</h1>
+    <p class="lede">このプロジェクトでは、同じ形をした未分化のブロックを並べ、どこから入力を受け、どのブロックと話し、出力に使われるかをすべて学習で決めさせています。その結果、役割分化やモジュール構造が自然に現れるかを調べています。近い問いを扱った研究を7系統・30件に分けて整理し、このプロジェクトとの違いと、次の実験への示唆をまとめました。</p>
+    <div class="meta">作成: 2026年12月7日 ・ 書誌情報はウェブ検索で照合済み ・ 各研究の要約は論文の要旨と公開資料に基づく</div>
+  </div>
+</header>
+
+<nav class="toc"><div class="wrap">
+  <a href="#project">本研究</a>
+  <a href="#matrix">比較表</a>
+  <a href="#evo">配線コスト(進化)</a>
+  <a href="#space">空間・配線コスト(勾配学習)</a>
+  <a href="#meas">構造と機能の関係</a>
+  <a href="#emerge">自発的な分化</a>
+  <a href="#route">モジュールとルーティング</a>
+  <a href="#shared">同一ユニット</a>
+  <a href="#gate">学習可能なゲート</a>
+  <a href="#implications">次の実験への示唆</a>
+</div></nav>
+
+<main class="wrap">
+
+<section id="project">
+  <h2>このプロジェクト(BlockNet)の位置づけ</h2>
+  <div class="box">
+    <p style="margin-top:0">N個のブロックはすべて同じ形(d → 2d → d の MLP と LayerNorm)で、重みはブロックごとに別です。ブロックが何をするかは何も指定しません。次の4種類の「つながりの有無」を学習可能なゲートとして持たせ、ゲートを閉じる方向への罰則(スパース性)を加えて学習します。</p>
+    <ul class="plain">
+      <li><b>入力ゲート</b>: どの画像パッチを読むか</li>
+      <li><b>ブロック間ゲート</b>: どのブロックの前ステップの状態を聞くか(数ステップのメッセージパッシング)</li>
+      <li><b>出力ゲート</b>: 読み出しに寄与するか</li>
+      <li><b>使用ゲート</b>: そのブロック自体を使うか</li>
+    </ul>
+    <p>罰則はブロックを輪の上に並べたときの距離で重み付けすることもできます(Clune ら 2013 型の配線コスト)。学習後はゲートを刈り込み、ブロックごとの分化を、表現の類似度(CKA)、1ブロックを外したときのクラス別精度低下、グラフのモジュール性 Q などで測ります。</p>
+    <p style="margin-bottom:4px"><b>最初の実験結果</b>(MNIST、16ブロック、罰則の重み 0.05、配線コストなし、6エポック)</p>
+    <div class="stats">
+      <div class="stat"><b>97.7%</b><span>テスト精度(刈り込み後)</span></div>
+      <div class="stat"><b>214 / 240</b><span>残ったブロック間の配線</span></div>
+      <div class="stat"><b>0.37</b><span>ブロック間の平均 CKA</span></div>
+      <div class="stat"><b>0.013</b><span>モジュール性 Q</span></div>
+    </div>
+    <p class="note" style="margin-bottom:0">配線は約1割しか減らず、まとまり(モジュール)もほぼ見られません。以下の先行研究は、この状態から何を変えれば分化が起きやすいかを考える材料にもなります(<a href="#implications">最後の節</a>)。</p>
+  </div>
+</section>
+
+<section id="matrix">
+  <h2>比較表: 本研究の4つの要素をどこまで共有しているか</h2>
+  <p class="sec-intro">本研究の特徴を4つに分け、主な先行研究がそれぞれを持っているかを示します。4つすべてを1つのモデルで組み合わせた例は、今回の調査の範囲では見当たりませんでした。ここが本研究の新しさになり得る点です。</p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>研究</th><th>系統</th><th class="c">同じ形の部品を並べる</th><th class="c">配線自体を学習</th><th class="c">配線コスト・距離</th><th class="c">分化を定量評価</th></tr></thead>
+    <tbody>
+      <tr><td><b>本研究 BlockNet</b></td><td>—</td><td class="c yes">●</td><td class="c yes">●(ゲート)</td><td class="c yes">●(輪の距離)</td><td class="c yes">●</td></tr>
+      <tr><td>Clune, Mouret, Lipson 2013</td><td><span class="cat evo">進化</span></td><td class="c part">△(ニューロン)</td><td class="c yes">●(進化)</td><td class="c yes">●</td><td class="c yes">●</td></tr>
+      <tr><td>Liu, Gan, Tegmark 2023 (BIMT)</td><td><span class="cat space">空間</span></td><td class="c part">△(ニューロン)</td><td class="c part">△(重みを刈る)</td><td class="c yes">●</td><td class="c part">△(目視中心)</td></tr>
+      <tr><td>Achterberg ら 2023 (seRNN)</td><td><span class="cat space">空間</span></td><td class="c part">△(ニューロン)</td><td class="c part">△(重みを刈る)</td><td class="c yes">●(3次元)</td><td class="c yes">●</td></tr>
+      <tr><td>Béna &amp; Goodman</td><td><span class="cat meas">構造と機能</span></td><td class="c yes">●(2モジュール)</td><td class="c no">×(固定で操作)</td><td class="c part">△(結合の疎さ)</td><td class="c yes">●</td></tr>
+      <tr><td>Goyal ら 2021 (RIM)</td><td><span class="cat route">ルーティング</span></td><td class="c yes">●</td><td class="c part">△(注意で動的)</td><td class="c no">×</td><td class="c part">△</td></tr>
+      <tr><td>Kirsch ら 2018 (Modular Networks)</td><td><span class="cat route">ルーティング</span></td><td class="c yes">●</td><td class="c part">△(入力ごとに選択)</td><td class="c no">×</td><td class="c part">△</td></tr>
+      <tr><td>Csordás ら 2021</td><td><span class="cat meas">構造と機能</span></td><td class="c no">×</td><td class="c part">△(評価用マスク)</td><td class="c no">×</td><td class="c yes">●</td></tr>
+      <tr><td>Mordvintsev ら 2020 (Neural CA)</td><td><span class="cat shared">同一ユニット</span></td><td class="c yes">●(重みも共有)</td><td class="c no">×(格子固定)</td><td class="c no">×</td><td class="c no">×</td></tr>
+      <tr><td>Louizos ら 2018 (L0 ゲート)</td><td><span class="cat gate">ゲート</span></td><td class="c no">×</td><td class="c yes">●</td><td class="c no">×</td><td class="c no">×</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">●=中心的に扱う、△=部分的・別の形で扱う、×=扱わない。判定は本ページ作成者による大まかな整理です。</p>
+</section>
+
+<!-- ============ A ============ -->
+<section id="evo">
+  <h2>A. 配線コストからモジュール性が生まれる(進化計算)</h2>
+  <p class="sec-intro">「つながりにはコストがかかる」という一つの圧力だけで、ネットワークがまとまりに分かれることを示した系統です。本研究の「輪の距離による配線コスト」は、この系統の考えを勾配学習に持ち込んだものにあたります。</p>
+
+  <article class="paper evo">
+    <p class="ptitle">Spontaneous evolution of modularity and network motifs</p>
+    <p class="pbib">N. Kashtan, U. Alon ・ PNAS 102(39), 2005 ・ <a href="https://doi.org/10.1073/pnas.0503610102">DOI</a></p>
+    <dl class="pd">
+      <dt>何をしたか</dt><dd>論理回路やニューラルネットを進化計算で作らせ、目標を一定にした場合と、共通の部分問題を持つ別の目標へ周期的に切り替えた場合(modularly varying goals)を比べた。</dd>
+      <dt>主な結果</dt><dd>目標が一定だと非モジュールな構造になる。部分問題を共有しながら目標が変わると、モジュール構造とネットワークモチーフが自発的に生まれ、進化も速くなる。</dd>
+      <dt>本研究との関係</dt><dd class="rel">分化を起こす圧力は「コスト」だけでなく「課題の構造」からも来る、という対になる視点。MNIST 単一課題では分化が起きにくい理由の候補になる。</dd>
+    </dl>
+  </article>
+
+  <article class="paper evo">
+    <p class="ptitle"><span class="star">★</span> The evolutionary origins of modularity</p>
+    <p class="pbib">J. Clune, J.-B. Mouret, H. Lipson ・ Proc. R. Soc. B 280: 20122863, 2013 ・ <a href="https://doi.org/10.1098/rspb.2012.2863">DOI</a><a href="https://arxiv.org/abs/1207.2743">arXiv</a></p>
+    <dl class="pd">
+      <dt>何をしたか</dt><dd>網膜を模した課題(左右それぞれのパターン認識)のネットワークを進化させ、性能だけで選ぶ場合と、性能に加えて結合の総コストも小さくなるよう選ぶ場合を比べた。</dd>
+      <dt>主な結果</dt><dd>結合コストを入れるとネットワークははっきりモジュール化し、性能も高く、新しい環境への適応も速くなった。モジュール性は「進化しやすさ」のために選ばれたのではなく、配線コスト削減の副産物として生じうる、と主張。</dd>
+      <dt>本研究との関係</dt><dd class="rel">本研究の <code>--wire-cost ring</code> の直接の出典。課題が左右に分かれた部分問題を持つ点が重要で、本研究でも部分問題に分けられる課題を用意すると比較しやすい。</dd>
+    </dl>
+  </article>
+
+  <article class="paper evo">
+    <p class="ptitle">Neural Modularity Helps Organisms Evolve to Learn New Skills without Forgetting Old Skills</p>
+    <p class="pbib">K. O. Ellefsen, J.-B. Mouret, J. Clune ・ PLOS Comput. Biol. 11(4), 2015 ・ <a href="https://doi.org/10.1371/journal.pcbi.1004128">DOI</a></p>
+    <dl class="pd">
+      <dt>何をしたか</dt><dd>結合コストを使ってモジュール性の高いネットワークを進化させ、生涯の中で複数の技能を順に学ぶときの忘却を調べた。</dd>
+      <dt>主な結果</dt><dd>モジュール化したネットワークは新しい技能を速く覚え、古い技能をよく保持した(破滅的忘却が減る)。</dd>
+      <dt>本研究との関係</dt><dd class="rel">分化が「役に立つ」ことを示す評価軸の例。分化したブロック構造で継続学習の忘却が減るかは、本研究の自然な次の評価になる。</dd>
+    </dl>
+  </article>
+
+  <article class="paper evo">
+    <p class="ptitle">The Evolutionary Origins of Hierarchy</p>
+    <p class="pbib">H. Mengistu, J. Huizinga, J.-B. Mouret, J. Clune ・ PLOS Comput. Biol. 12(6), 2016 ・ <a href="https://doi.org/10.1371/journal.pcbi.1004829">DOI</a><a href="https://arxiv.org/abs/1505.06353">arXiv</a></p>
+    <dl class="pd">
+      <dt>何をしたか</dt><dd>2013年の結合コスト実験を、階層的に分解できる課題へ広げた。</dd>
+      <dt>主な結果</dt><dd>結合コストのもとで、ネットワークはモジュール化するだけでなく階層的にもなった。</dd>
+      <dt>本研究との関係</dt><dd class="rel">本研究のメッセージパッシングを数ステップ回す構造では、ブロック間に上下関係(前段・後段)が生まれるかも測れる。</dd>
+    </dl>
+  </article>
+</section>
+
+<!-- ============ B ============ -->
+<section id="space">
+  <h2>B. 空間に置いたユニットと配線コスト(勾配学習)</h2>
+  <p class="sec-intro">ユニットを空間に配置し、遠い結合ほど罰則を重くして勾配法で学習する系統です。本研究に最も手法が近い一群です。違いは、多くがニューロン単位で重みを刈るのに対し、本研究はブロック単位でつながりの有無をゲートとして学習する点です。</p>
+
+  <article class="paper space">
+    <p class="ptitle">Wiring optimization can relate neuronal structure and function</p>
+    <p class="pbib">B. L. Chen, D. H. Hall, D. B. Chklovskii ・ PNAS 103(12), 2006 ・ <a href="https://doi.org/10.1073/pnas.0506806103">DOI</a></p>
+    <dl class="pd">
+      <dt>何をしたか</dt><dd>線虫 C. elegans の配線図をもとに、配線長を最小にするニューロン配置を計算し、実際の配置と比べた(生物側の基礎研究)。</dd>
+      <dt>主な結果</dt><dd>多くのニューロンは配線長最小の位置の近くにある。一方で大きくずれるものもあり、軸索誘導や司令ニューロンの機能など別の要因で説明される。</dd>
+      <dt>本研究との関係</dt><dd class="rel">「配線コスト最小化」が脳の構造をかなり説明するという生物学的根拠。同時に、それだけでは説明しきれないことも示している。</dd>
+    </dl>
+  </article>
+
+  <article class="paper space">
+    <p class="ptitle"><span class="star">★</span> Seeing is Believing: Brain-Inspired Modular Training for Mechanistic Interpretability (BIMT)</p>
+    <p class="pbib">Z. Liu, E. Gan, M. Tegmark ・ arXiv 2023(後に Entropy 誌, 2024)・ <a href="https://arxiv.org/abs/2305.08746">arXiv</a></p>
+    <dl class="pd">
+      <dt>何をしたか</dt><dd>ニューロンを幾何空間に配置し、結合ごとに「長さ × 重みの大きさ」の罰則を損失に加えて学習。学習中にニューロンの位置を入れ替えて配線を短くする工夫も入れた。</dd>
+      <dt>主な結果</dt><dd>数式の回帰、分類、アルゴリズム課題などの小さな課題で、目で見て分かるモジュール構造が現れ、解釈しやすくなった。</dd>
+      <dt>本研究との関係</dt><dd class="rel">最も近い手法の一つ。BIMT はニューロン単位・重みの大きさに罰則、本研究はブロック単位・つながりの有無(ゲート)に罰則。位置の入れ替え(ブロックの並べ替え)は本研究にも取り入れられる。</dd>
+    </dl>
+  </article>
+
+  <article class="paper space">
+    <p class="ptitle"><span class="star">★</span> Spatially embedded recurrent neural networks reveal widespread links between structural and functional neuroscience findings (seRNN)</p>
+    <p class="pbib">J. Achterberg, D. Akarca, D. J. Strouse, J. Duncan, D. E. Astle ・ Nature Machine Intelligence 5, 1369–1381, 2023 ・ <a href="https://doi.org/10.1038/s42256-023-00748-9">DOI</a></p>
+    <dl class="pd">
+      <dt>何をしたか</dt><dd>再帰ネットのユニットを3次元空間に置き、距離と通信のしやすさ(communicability)で重み付けした罰則のもとで、迷路型の作業記憶課題を学習させた。</dd>
+      <dt>主な結果</dt><dd>ハブ、モジュール構造、スモールワールド性、柔軟なコーディングなど、霊長類の大脳皮質で知られる構造と機能の特徴が同時に現れた。</dd>
+      <dt>本研究との関係</dt><dd class="rel">本研究と同じく「再帰的なメッセージのやり取り + 配線コスト」。距離だけでなく通信のしやすさを罰則に入れると、ハブ的なブロックが生まれやすいかを試す価値がある。</dd>
+    </dl>
+  </article>
+
+  <article class="paper space">
+    <p class="ptitle">A connectivity-constrained computational account of topographic organization in primate high-level visual cortex</p>
+    <p class="pbib">N. M. Blauch, M. Behrmann, D. C. Plaut ・ PNAS 119(3), 2022 ・ <a href="https://doi.org/10.1073/pnas.2112566119">DOI</a></p>
+    <dl class="pd">
+      <dt>何をしたか</dt><dd>視覚モデルの上位層を、空間に並べたユニット同士が前向き・横向きに結合する「相互作用型トポグラフィック・ネットワーク」として作り、配線コストと結合の符号の制約を課した。</dd>
+      <dt>主な結果</dt><dd>顔・物体・場面などのカテゴリごとに空間的なまとまりが生まれた。ただし完全に分かれたモジュールではなく、霊長類の側頭葉に近い「強く特化しているが完全には分離していない」構造になった。</dd>
+      <dt>本研究との関係</dt><dd class="rel">結合の符号制約(興奮性・抑制性)は本研究にない要素。本研究の <code>tanh</code> による符号付き強さに制約を加える実験の参考になる。</dd>
+    </dl>
+  </article>
+
+  <article class="paper space">
+    <p class="ptitle">A unifying framework for functional organization in early and higher ventral visual cortex (TDANN)</p>
+    <p class="pbib">E. Margalit, H. Lee, D. Finzi, J. J. DiCarlo, K. Grill-Spector, D. L. K. Yamins ・ Neuron 112(14), 2024 ・ <a href="https://www.biorxiv.org/content/10.1101/2023.05.18.541361v1">bioRxiv</a><a href="https://github.com/neuroailab/TDANN">コード</a></p>
+    <dl class="pd">
+      <dt>何をしたか</dt><dd>CNN の各層のユニットを2次元の「皮質シート」上に置き、近いユニットほど応答が似るようにする空間損失を、通常の学習目的に加えた。</dd>
+      <dt>主な結果</dt><dd>初期視覚野の方位マップから上位の顔・物体領域まで、霊長類の視覚野の空間的な機能配置を一つの枠組みで再現した。</dd>
+      <dt>本研究との関係</dt><dd class="rel">配線ではなく「近いもの同士の応答を似せる」という別種の空間制約。本研究で輪の上の位置と機能の相関を測る指標として流用できる。</dd>
+    </dl>
+  </article>
+
+  <h3>2025年の関連研究(プレプリント・会議録)</h3>
+  <article class="paper space">
+    <p class="ptitle">Inducing, Detecting and Characterising Neural Modules: A Pipeline for Functional Interpretability in Reinforcement Learning</p>
+    <p class="pbib">arXiv 2501.17077, 2025 ・ <a href="https://arxiv.org/abs/2501.17077">arXiv</a></p>
+    <dl class="pd">
+      <dt>概要</dt><dd>強化学習の方策ネットワークに距離で重み付けした重み罰則をかけ、構造的・機能的モジュールが現れることを報告。モジュールを見つけるために Louvain 法を拡張した手法も提案している。</dd>
+      <dt>本研究との関係</dt><dd class="rel">本研究のモジュール検出(スペクトル二分割)の代わりや比較対象として使える。</dd>
+    </dl>
+  </article>
+  <article class="paper space">
+    <p class="ptitle">Paying the Price for Reach: Size-Dependent Emergence of Efficient Wiring in Cognitive Recurrent Neural Networks</p>
+    <p class="pbib">ALIFE / ISAL 2025 会議録 ・ <a href="https://pubs.cs.uct.ac.za/id/eprint/1750/">論文</a></p>
+    <dl class="pd">
+      <dt>概要</dt><dd>seRNN 型の罰則の強さとネットワークの大きさを振った。罰則が強いほど疎で短い配線・高いモジュール性になるが、その出方はネットワークの大きさ(50 と 100 以上)で異なった。</dd>
+      <dt>本研究との関係</dt><dd class="rel">本研究の16ブロックは小さい側。ブロック数と罰則の強さを両方振る実験設計の参考になる。</dd>
+    </dl>
+  </article>
+  <article class="paper space">
+    <p class="ptitle">Space as Time Through Neuron Position Learning</p>
+    <p class="pbib">arXiv 2511.01632, 2025 ・ <a href="https://arxiv.org/abs/2511.01632">arXiv</a></p>
+    <dl class="pd">
+      <dt>概要</dt><dd>ニューロンの位置自体を学習させ、距離に依存する配線コストを加える。罰則を強めるほどモジュール性が上がり、強制していないのに空間的なまとまりと機能の特化が一致したと報告。</dd>
+      <dt>本研究との関係</dt><dd class="rel">本研究は輪の上の位置が固定。ブロックの位置も学習させる拡張の先例。</dd>
+    </dl>
+  </article>
+  <article class="paper space">
+    <p class="ptitle">Modular connectivity in neural networks emerges from Poisson noise-motivated regularisation, and promotes robustness and compositional generalisation</p>
+    <p class="pbib">arXiv 2512.13707, 2025 ・ <a href="https://arxiv.org/abs/2512.13707">arXiv</a></p>
+    <dl class="pd">
+      <dt>概要</dt><dd>距離ではなく、ポアソン雑音から動機づけた重みの正則化だけでモジュール的な結合が生まれ、頑健性と組み合わせ的な汎化が改善したと報告。</dd>
+      <dt>本研究との関係</dt><dd class="rel">空間を使わずにモジュール性を生む別ルート。本研究のスパース性罰則の形を変える候補。</dd>
+    </dl>
+  </article>
+</section>
+
+<!-- ============ C ============ -->
+<section id="meas">
+  <h2>C. 構造のモジュール性と機能の特化はどう関係するか(測り方)</h2>
+  <p class="sec-intro">「配線がまとまっている」ことと「機能が分かれている」ことは同じではありません。本研究の分化指標(CKA、ブロック除去、モジュール性 Q)をどう解釈するかに直結する系統です。</p>
+
+  <article class="paper meas">
+    <p class="ptitle"><span class="star">★</span> Dynamics of specialization in neural modules under resource constraints</p>
+    <p class="pbib">G. Béna, D. F. M. Goodman ・ Nature Communications(arXiv 初出 2021)・ <a href="https://doi.org/10.1038/s41467-024-55188-9">DOI</a><a href="https://arxiv.org/abs/2106.02626">arXiv</a></p>
+    <dl class="pd">
+      <dt>何をしたか</dt><dd>2つのモジュールからなる小さなネットワークで、モジュール間の結合の疎さ、モジュールの大きさ(資源)、入力の分けやすさを細かく操作し、機能的特化を複数の指標で測った。</dd>
+      <dt>主な結果</dt><dd>構造がモジュール的でも、機能の特化は一般には保証されない。特化が起きるのは、課題の特徴が意味のある形で分けられ、かつ資源の制約が強いとき。特化の度合いは学習中に時間とともに変化し、情報の流れのタイミングと帯域に左右される。</dd>
+      <dt>本研究との関係</dt><dd class="rel">今回の結果(高精度だが分化が弱い)の説明に最も直接効く。ブロックの次元 <code>dim=32</code> が課題に対して大きすぎる可能性がある。次元を下げる・課題を分けられる形にする、が具体的な次の一手。</dd>
+    </dl>
+  </article>
+
+  <article class="paper meas">
+    <p class="ptitle">Are Neural Nets Modular? Inspecting Functional Modularity Through Differentiable Weight Masks</p>
+    <p class="pbib">R. Csordás, S. van Steenkiste, J. Schmidhuber ・ ICLR 2021 ・ <a href="https://arxiv.org/abs/2010.02066">arXiv</a><a href="https://github.com/RobertCsordas/modules">コード</a></p>
+    <dl class="pd">
+      <dt>何をしたか</dt><dd>学習済みネットの重みを固定し、各重みに微分可能な二値マスクを学習させて、ある部分課題に必要な部分ネットワークを取り出す手法を作った。</dd>
+      <dt>主な結果</dt><dd>普通のネットワーク(MLP、RNN、Transformer、CNN)は、部分課題ごとに分かれた部分ネットワークを持つ一方で、共通の機能を再利用していないことが多く、それが系統的汎化の失敗と関係していた。</dd>
+      <dt>本研究との関係</dt><dd class="rel">本研究の「1ブロックを外す」評価を、「部分課題ごとに必要なブロックの集合」を求める評価へ広げる方法。分化の測り方として有力。</dd>
+    </dl>
+  </article>
+
+  <article class="paper meas">
+    <p class="ptitle">Clusterability in Neural Networks</p>
+    <p class="pbib">D. Filan, S. Casper, S. Hod, C. Wild, A. Critch, S. Russell ・ arXiv 2021 ・ <a href="https://arxiv.org/abs/2103.03386">arXiv</a></p>
+    <dl class="pd">
+      <dt>何をしたか</dt><dd>学習済みネットの重みグラフをスペクトルクラスタリングで分け、同じ重みの分布を持つシャッフルしたネットワークと比べてまとまりの強さを評価した。</dd>
+      <dt>主な結果</dt><dd>学習済みのネットは初期状態よりまとまりが強く、ドロップアウトや刈り込みで学習したものはさらに強い。ImageNet の大規模モデルもシャッフル版よりまとまっていた。</dd>
+      <dt>本研究との関係</dt><dd class="rel">本研究のモジュール性 Q(0.013)が「偶然と比べて」高いか低いかを判断するには、ゲートをシャッフルした対照と比べる必要がある。その手順の参考。</dd>
+    </dl>
+  </article>
+
+  <article class="paper meas">
+    <p class="ptitle">Is a Modular Architecture Enough?</p>
+    <p class="pbib">S. Mittal, Y. Bengio, G. Lajoie ・ NeurIPS 2022 ・ <a href="https://arxiv.org/abs/2206.02713">arXiv</a></p>
+    <dl class="pd">
+      <dt>何をしたか</dt><dd>規則の数を変えられる合成課題と、モジュールの「崩壊」(一部だけが使われる)と「特化」を測る指標を作り、単一ネット・モジュール型・正解の割り当てを与えたモジュール型などを比べた。</dd>
+      <dt>主な結果</dt><dd>特化が役立つのは課題に多数の規則があるときで、規則が少ないと効果は小さい。普通のモジュール型システムは、正しい情報に注目することも特化することも苦手で、追加の帰納バイアスが必要。</dd>
+      <dt>本研究との関係</dt><dd class="rel">本研究のブロックも「崩壊」(一部ブロックだけが重要)と「特化」を分けて測ると解釈しやすい。現状の重要度ジニ係数 0.35 は崩壊側の指標にあたる。</dd>
+    </dl>
+  </article>
+</section>
+
+<!-- ============ D ============ -->
+<section id="emerge">
+  <h2>D. 何も指定しないのに機能分化が生まれる</h2>
+  <p class="sec-intro">配線の制約がなくても、学習課題の性質から内部ユニットが役割ごとに分かれることを示した系統です。本研究の「何も指定しない」という出発点と同じ精神を持ちます。</p>
+
+  <article class="paper emerge">
+    <p class="ptitle">Task representations in neural networks trained to perform many cognitive tasks</p>
+    <p class="pbib">G. R. Yang, M. R. Joglekar, H. F. Song, W. T. Newsome, X.-J. Wang ・ Nature Neuroscience 22, 2019 ・ <a href="https://www.cns.nyu.edu/wanglab/publications/pdf/yang.nn2019.pdf">PDF</a><a href="https://www.biorxiv.org/content/10.1101/183632">bioRxiv</a></p>
+    <dl class="pd">
+      <dt>何をしたか</dt><dd>1つの再帰ネットに、作業記憶・意思決定・カテゴリ化・抑制などの20種類の認知課題を同時に学習させた。</dd>
+      <dt>主な結果</dt><dd>ユニットが、異なる認知過程を担うクラスタに自然に分かれた。課題の表現は組み合わせ可能になり、指示を組み合わせるだけで未学習の課題もこなせた。</dd>
+      <dt>本研究との関係</dt><dd class="rel">分化を引き出す最も素直な方法は「複数の課題を同時に解かせる」こと。ユニットを課題ごとの分散で分類する手法も、本研究のブロック分類に使える。</dd>
+    </dl>
+  </article>
+
+  <article class="paper emerge">
+    <p class="ptitle">Brain-like functional specialization emerges spontaneously in deep neural networks</p>
+    <p class="pbib">K. Dobs, J. Martinez, A. J. E. Kell, N. Kanwisher ・ Science Advances 8(11), 2022 ・ <a href="https://doi.org/10.1126/sciadv.abl8913">DOI</a></p>
+    <dl class="pd">
+      <dt>何をしたか</dt><dd>顔認識と物体認識を同時に学習した CNN の内部を、ユニットを外す実験などで調べた。</dd>
+      <dt>主な結果</dt><dd>顔専用の設計を入れていないのに、ネットワーク内部が顔の処理系と物体の処理系に分かれた。他のカテゴリでも程度の差はあるが同様の分離が見られた。</dd>
+      <dt>本研究との関係</dt><dd class="rel">「2つの課題を同時に解かせて、ユニット除去で二重乖離を確かめる」という評価設計が、本研究のブロック除去行列にそのまま使える。</dd>
+    </dl>
+  </article>
+</section>
+
+<!-- ============ E ============ -->
+<section id="route">
+  <h2>E. 部品を選んで組み合わせる(モジュールとルーティング)</h2>
+  <p class="sec-intro">複数のモジュール(専門家)を用意し、どれを使うかを学習する系統です。本研究との違いは、多くが入力ごとに使う部品を切り替える「動的ルーティング」である点です。本研究の配線は学習後に固定される「静的」なものです。</p>
+
+  <article class="paper route">
+    <p class="ptitle">Adaptive Mixtures of Local Experts</p>
+    <p class="pbib">R. A. Jacobs, M. I. Jordan, S. J. Nowlan, G. E. Hinton ・ Neural Computation 3(1), 1991 ・ <a href="https://doi.org/10.1162/neco.1991.3.1.79">DOI</a></p>
+    <dl class="pd">
+      <dt>何をしたか</dt><dd>複数の専門家ネットとゲートネットを同時に学習し、ゲートが入力ごとに担当の専門家を選ぶ混合専門家(MoE)を提案。</dd>
+      <dt>主な結果</dt><dd>専門家同士が競合するように学習させると、各専門家が入力空間の別々の部分を担当するように分かれた。</dd>
+      <dt>本研究との関係</dt><dd class="rel">「同じ形の部品が競合を通じて分化する」ことの古典的な原型。</dd>
+    </dl>
+  </article>
+
+  <article class="paper route">
+    <p class="ptitle">Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer</p>
+    <p class="pbib">N. Shazeer ら ・ ICLR 2017 ・ <a href="https://arxiv.org/abs/1701.06538">arXiv</a></p>
+    <dl class="pd">
+      <dt>何をしたか</dt><dd>数千の専門家から入力ごとに少数だけを選ぶ疎なゲートを、大規模言語モデルに組み込んだ。</dd>
+      <dt>主な結果</dt><dd>計算量をほぼ増やさずにモデル容量を大きく増やせた。一部の専門家に負荷が偏る問題があり、負荷を均す補助損失が必要だった。</dd>
+      <dt>本研究との関係</dt><dd class="rel">「一部のブロックだけが使われる崩壊」は MoE でもよく知られた現象。本研究で使用ゲートが一部に偏る場合の対処の参考。</dd>
+    </dl>
+  </article>
+
+  <article class="paper route">
+    <p class="ptitle">PathNet: Evolution Channels Gradient Descent in Super Neural Networks</p>
+    <p class="pbib">C. Fernando ら ・ arXiv 2017 ・ <a href="https://arxiv.org/abs/1701.08734">arXiv</a></p>
+    <dl class="pd">
+      <dt>何をしたか</dt><dd>多数のモジュールを層状に並べた大きなネットの中で、どのモジュールを通るか(経路)を遺伝的アルゴリズムで選び、選ばれた経路の重みだけを勾配法で学習した。</dd>
+      <dt>主な結果</dt><dd>ある課題で学んだ経路を固定し、別の課題で新しい経路を探すと、転移学習が速くなり、忘却も起きなかった。</dd>
+      <dt>本研究との関係</dt><dd class="rel">「同じ形のモジュールの集合から、どれを使うかを学習で決める」点が近い。経路選択を進化ではなく勾配で行う本研究との比較になる。</dd>
+    </dl>
+  </article>
+
+  <article class="paper route">
+    <p class="ptitle">Routing Networks: Adaptive Selection of Non-linear Functions for Multi-Task Learning</p>
+    <p class="pbib">C. Rosenbaum, T. Klinger, M. Riemer ・ ICLR 2018 ・ <a href="https://arxiv.org/abs/1711.01239">arXiv</a></p>
+    <dl class="pd">
+      <dt>何をしたか</dt><dd>関数ブロックの集合から、入力と課題に応じて次に使うブロックを選ぶ「ルーター」を強化学習で学習させ、マルチタスク学習に使った。</dd>
+      <dt>主な結果</dt><dd>課題ごとに異なるブロックの組み合わせが選ばれ、課題間の干渉が減った。</dd>
+      <dt>本研究との関係</dt><dd class="rel">マルチタスク設定でのブロックの使い分けを測る比較対象。</dd>
+    </dl>
+  </article>
+
+  <article class="paper route">
+    <p class="ptitle">Modular Networks: Learning to Decompose Neural Computation</p>
+    <p class="pbib">L. Kirsch, J. Kunze, D. Barber ・ NeurIPS 2018 ・ <a href="https://arxiv.org/abs/1811.05249">arXiv</a></p>
+    <dl class="pd">
+      <dt>何をしたか</dt><dd>入力ごとに使うモジュールの選択を潜在変数とみなし、変分下界の最大化でモジュールと選択を同時に学習した。モジュールの使い方を多様にするための正則化は使わない。</dd>
+      <dt>主な結果</dt><dd>画像認識と言語モデルで基準手法を上回り、各モジュールが解釈可能な文脈に特化していた。</dd>
+      <dt>本研究との関係</dt><dd class="rel">多様性の正則化なしで特化が起きた例。本研究も分化を直接促す損失は入れていない点で似ている。</dd>
+    </dl>
+  </article>
+
+  <article class="paper route">
+    <p class="ptitle"><span class="star">★</span> Recurrent Independent Mechanisms (RIM)</p>
+    <p class="pbib">A. Goyal, A. Lamb, J. Hoffmann, S. Sodhani, S. Levine, Y. Bengio, B. Schölkopf ・ ICLR 2021 ・ <a href="https://arxiv.org/abs/1909.10893">arXiv</a></p>
+    <dl class="pd">
+      <dt>何をしたか</dt><dd>同じ形の小さな再帰セル群を並べ、各セルは注意機構で入力を読むかどうかを競い、セル同士も注意で疎にやり取りする構造を提案。</dd>
+      <dt>主な結果</dt><dd>各セルが別々の要因に特化し、訓練時と評価時で一部の要因が系統的に変わる課題で汎化が大きく改善した。</dd>
+      <dt>本研究との関係</dt><dd class="rel">構造は本研究に最も近い(同じ形のブロック、入力の読み取り、ブロック間通信、数ステップの再帰)。違いは、RIM が入力ごとに注意で動的に配線を変えるのに対し、本研究は固定の配線をゲートで学ぶ点。</dd>
+    </dl>
+  </article>
+</section>
+
+<!-- ============ F ============ -->
+<section id="shared">
+  <h2>F. 同一ユニットの共有ルールから多様なふるまいが生まれる</h2>
+  <p class="sec-intro">重みまで共有した同一のユニットを多数並べ、局所的なやり取りだけで全体の機能を作る系統です。本研究はブロックの形は同じでも重みは別なので、「どこまで同一にするか」の反対側の極にあたります。</p>
+
+  <article class="paper shared">
+    <p class="ptitle">Growing Neural Cellular Automata</p>
+    <p class="pbib">A. Mordvintsev, E. Randazzo, E. Niklasson, M. Levin ・ Distill, 2020 ・ <a href="https://distill.pub/2020/growing-ca">Distill</a></p>
+    <dl class="pd">
+      <dt>何をしたか</dt><dd>格子上のすべてのセルが同じ小さなニューラルネットの更新規則を使い、近傍の状態だけを見て更新する。1つのセルから目標の画像パターンを育てるように規則を学習した。</dd>
+      <dt>主な結果</dt><dd>同じ規則のセルが、位置に応じて異なる状態(役割)をとり、全体として形を作り、壊されても再生した。</dd>
+      <dt>本研究との関係</dt><dd class="rel">重みまで同一でも、置かれた場所と受け取る信号の違いだけで分化が起きる例。本研究の重みを共有した変種を作る動機になる。</dd>
+    </dl>
+  </article>
+
+  <article class="paper shared">
+    <p class="ptitle">One Policy to Control Them All: Shared Modular Policies for Agent-Agnostic Control</p>
+    <p class="pbib">W. Huang, I. Mordatch, D. Pathak ・ ICML 2020 ・ <a href="https://arxiv.org/abs/2007.04976">arXiv</a></p>
+    <dl class="pd">
+      <dt>何をしたか</dt><dd>ロボットの関節ごとに、重みを共有した同一のモジュールを置き、局所のセンサー情報とモジュール間のメッセージだけで制御する方策を学習した。</dd>
+      <dt>主な結果</dt><dd>1つの方策で20種類以上の異なる体の形のエージェントを動かせ、訓練時にない体の形にも汎化した。</dd>
+      <dt>本研究との関係</dt><dd class="rel">同一モジュールの役割は、つながり方(体の構造)によって決まる。本研究で配線が役割を決めているかを調べる発想と重なる。</dd>
+    </dl>
+  </article>
+
+  <article class="paper shared">
+    <p class="ptitle">Meta Learning Backpropagation And Improving It (VSML)</p>
+    <p class="pbib">L. Kirsch, J. Schmidhuber ・ NeurIPS 2021 ・ <a href="https://arxiv.org/abs/2012.14905">arXiv</a></p>
+    <dl class="pd">
+      <dt>何をしたか</dt><dd>ネットワークの各重みを、重みを共有した小さな LSTM に置き換え、それらがメッセージをやり取りするだけで学習アルゴリズムが動くようにメタ学習した。</dd>
+      <dt>主な結果</dt><dd>単純な重み共有と疎性だけで、誤差逆伝播法を再現したり、それを上回る学習則を獲得したりできた。</dd>
+      <dt>本研究との関係</dt><dd class="rel">「同一の小さな部品 + 疎なやり取り」で高度な機能を表現できるという理論的な裏付け。</dd>
+    </dl>
+  </article>
+</section>
+
+<!-- ============ G ============ -->
+<section id="gate">
+  <h2>G. つながりの有無を学習するゲートと刈り込み</h2>
+  <p class="sec-intro">本研究の実装技術(シグモイドのゲート、罰則、しきい値での刈り込み)に直接関わる系統です。</p>
+
+  <article class="paper gate">
+    <p class="ptitle">Learning Sparse Neural Networks through L0 Regularization</p>
+    <p class="pbib">C. Louizos, M. Welling, D. P. Kingma ・ ICLR 2018 ・ <a href="https://arxiv.org/abs/1712.01312">arXiv</a></p>
+    <dl class="pd">
+      <dt>何をしたか</dt><dd>重みごとに確率的なゲートを置き、ゲートに「hard concrete」分布を使うことで、本来は微分できない L0 罰則(非ゼロの数)の期待値を微分可能にした。</dd>
+      <dt>主な結果</dt><dd>学習しながら重みやユニットを刈り込み、精度を保ったまま疎なネットワークを得た。ゲートはちょうど0や1をとれる。</dd>
+      <dt>本研究との関係</dt><dd class="rel">本研究のシグモイドのゲートは0にも1にもならず、今回は平均0.4に留まった。hard concrete ゲートに替えると、学習中に配線がはっきり切れ、刈り込み前後の差が小さくなると期待できる。</dd>
+    </dl>
+  </article>
+
+  <article class="paper gate">
+    <p class="ptitle">DARTS: Differentiable Architecture Search</p>
+    <p class="pbib">H. Liu, K. Simonyan, Y. Yang ・ ICLR 2019 ・ <a href="https://arxiv.org/abs/1806.09055">arXiv</a></p>
+    <dl class="pd">
+      <dt>何をしたか</dt><dd>ノード間の候補演算を連続的な重みで混ぜ、構造の重みとネットワークの重みを勾配法で交互に学習する、微分可能な構造探索を提案。</dd>
+      <dt>主な結果</dt><dd>従来の構造探索より桁違いに少ない計算量で高性能な構造を見つけた。後続研究で、構造の重みが特定の演算に偏るなどの不安定さも指摘されている。</dd>
+      <dt>本研究との関係</dt><dd class="rel">本研究のゲート学習は「ブロック間グラフの微分可能な構造探索」とみなせる。ゲートと重みで学習率を分ける本研究の工夫も、DARTS の2段階最適化と関係が深い。</dd>
+    </dl>
+  </article>
+</section>
+
+<!-- ============ Implications ============ -->
+<section id="implications">
+  <h2>先行研究から見た、次の実験への示唆</h2>
+  <div class="box">
+    <p style="margin-top:0">今回の結果(精度は高いが、配線は約9割残り、モジュール性もほぼ0)は、先行研究に照らすと次のように読めます。</p>
+    <ol class="ideas">
+      <li><b>資源が余っている</b>(Béna &amp; Goodman): ブロックの次元が大きく、どのブロックも単独で多くをこなせるため、分ける必要がない可能性があります。<br>→ <code>--dim</code> を 8〜16 に下げる、ブロック数を振る(2025年の ISAL 論文も大きさ依存性を報告)。</li>
+      <li><b>課題に分けられる部分問題がない</b>(Kashtan &amp; Alon 2005、Clune ら 2013、Mittal ら 2022): MNIST の10クラス分類は、入力パッチごとに独立した部分問題を持ちません。<br>→ 左右に別の数字を並べ、両方を答えさせる課題など、部分問題がはっきりした課題を作る。複数課題を同時に学習させる(Yang ら 2019、Dobs ら 2022)。</li>
+      <li><b>罰則が弱く、ゲートが中途半端な値に留まる</b>(Louizos ら 2018): 罰則の重み 0.05 では平均ゲート値が0.4程度で止まっています。<br>→ <code>--lam</code> を振る、輪の距離による配線コストを入れる、hard concrete ゲートに替える。</li>
+      <li><b>分化の指標を対照と比べていない</b>(Filan ら 2021、Csordás ら 2021): モジュール性 Q や CKA が「偶然と比べて」どうなのかが分かりません。<br>→ ゲートをシャッフルした対照、学習前の状態との比較を加える。部分課題ごとに必要なブロックの集合をマスクで求める。</li>
+    </ol>
+    <p style="margin-bottom:0"><b>本研究の新しさの候補</b>: 「同じ形のブロック」「ブロック単位で学習する静的な配線(入力・ブロック間・出力・使用の4種類のゲート)」「配線コスト」「分化の定量評価」を1つのモデルで組み合わせ、どの条件で分化が起きるかを系統的に調べる点。最も近いのは RIM(構造)、BIMT と seRNN(配線コスト)、Béna &amp; Goodman(分化の条件)で、それぞれとの違いを明示するとよいでしょう。</p>
+  </div>
+  <p class="note">★ は本研究に特に近い、または最初に読むべき研究を示します。</p>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    このページは emergent-structure プロジェクトの調査メモです。各研究の要約は要旨・公開資料の範囲でまとめたもので、細部は原論文で確認してください。2025年の研究は一部プレプリントで、査読前の内容を含みます。<br>
+    調査と執筆には Claude(Anthropic)を使用しました。
+  </div>
+</footer>
+</body>
+</html>

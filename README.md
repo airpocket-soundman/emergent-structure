@@ -48,6 +48,8 @@
 | 枝刈り | Han ら(2015)、Network Slimming(Liu ら 2017)、L0 正則化(Louizos, Welling & Kingma 2018) | ゲートに疎さのペナルティをかけ、閾値で切る、という今の実装はこの系統の手法。L0 の hard concrete ゲートは次の候補。 |
 | モジュール性の測り方 | Csordás, van Steenkiste & Schmidhuber(ICLR 2021) Are Neural Nets Modular? | 学習済みネットワークの機能的なモジュールを、マスクで調べる。指標の設計の参考。 |
 
+先行研究のより詳しい一覧(本研究の要素ごとの比較表と、次の実験への示唆)は [docs/index.html](docs/index.html) にあります。
+
 ## 最小の実装(MNIST)
 
 ### モデル `BlockNet`(`emergent/model.py`)
