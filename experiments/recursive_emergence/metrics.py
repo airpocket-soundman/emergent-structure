@@ -377,3 +377,112 @@ def analyse(model, task, threshold=0.05, causal_threshold=0.1, seed=0):
             cross.append(len(a & b) / len(a | b) if a | b else float("nan"))
         summary["cross_goal_jaccard"] = cross
     return {"summary": summary, "per_goal": per_goal}, raw
+
+
+@torch.no_grad()
+def _run_with_override(model, u, override=None):
+    """Logits after the usual steps; ``override`` = (block, (b, steps, d) states) replaces that
+    block's state at every step with a recorded trajectory. Also returns the (b, steps, n, d) states."""
+    g = model.gates()
+    src = model.sources(u)
+    h = torch.zeros(u.shape[0], model.cfg.n_blocks, model.cfg.dim)
+    states = []
+    for t in range(model.cfg.steps):
+        h = model.step(h, src, g)
+        if override is not None:
+            h = h.clone()
+            h[:, override[0]] = override[1][:, t]
+        states.append(h)
+    return model.readout(h, g).squeeze(-1), torch.stack(states, 1)
+
+
+@torch.no_grad()
+def goal_selector_test(model, task, threshold=0.05):
+    """Does one block carry *which* goal is asked, apart from the blocks that compute the pairs?
+
+    Needs two goals and the goal cue (task.context). On the inputs where the two goals give
+    different answers (D) the network must follow the cue; on the others (A) it need not.
+
+      transfer_i = run with cue B, but block i's state replaced at every step by its trajectory
+                   under cue A; the balanced share of D inputs answered as goal A would (both
+                   directions averaged). 0 = block i carries no goal identity, 1 = it alone
+                   decides which goal the network computes.
+      code_transfer = the same, but adding to block i's state under cue B only the
+                   input-averaged difference between its states under A and B: a code for the
+                   goal that is the same for every input. A block that holds the answer moves
+                   with the input and does not pass this test; a selector does.
+      code_purity = share of that difference that is the same for every input (1 = pure code)
+      knockout   = block i off: cue-following on D, accuracy on A, and the fraction of D inputs
+                   answered the same under both cues (the cue is ignored).
+
+    Nothing here names a block as a selector beforehand; every open block gets the same test.
+    """
+    if not task.context or len(task.goals) != 2:
+        raise ValueError("goal_selector_test needs two goals and the goal cue")
+    model.eval()
+    g0, g1 = task.goals
+    x = task.x
+    y = {g: goal_output(x, g) for g in task.goals}
+    u = {g: task.encode(x, g) for g in task.goals}
+    dis = y[g0] != y[g1]
+    agr = ~dis
+
+    def towards(out, src_g):
+        """Balanced share of D answered as src_g would: the mean over its two answer classes, so
+        an output pushed to a constant scores 0.5 (on D the two goals' answers are 1:2, which would
+        otherwise make a constant look like a partial transfer). 0 = untouched, 1 = full transfer."""
+        hit = (out[dis] > 0).float().eq(y[src_g][dis]).float()
+        cls = y[src_g][dis]
+        return float((hit[cls == 1].mean() + hit[cls == 0].mean()) / 2)
+
+    def summary(out):
+        pred = {g: (out[g] > 0).float() for g in task.goals}
+        follow = np.mean([pred[g][dis].eq(y[g][dis]).float().mean().item() for g in task.goals])
+        agree = np.mean([pred[g][agr].eq(y[g][agr]).float().mean().item() for g in task.goals])
+        ignored = pred[g0][dis].eq(pred[g1][dis]).float().mean().item()
+        return float(follow), float(agree), float(ignored)
+
+    base, states = {}, {}
+    for g in task.goals:
+        base[g], states[g] = _run_with_override(model, u[g])
+    follow0, agree0, _ = summary(base)
+    active = _active(model, threshold)
+    gates = model.gates()
+    n_bits = task.n_sources - len(task.goals)
+    rows = []
+    for i in active:
+        tr = []
+        for src_g, dst_g in ((g0, g1), (g1, g0)):
+            out, _ = _run_with_override(model, u[dst_g], (i, states[src_g][:, :, i]))
+            tr.append(towards(out, src_g))
+        # only the input-independent part of the goal difference: a goal code, not the answer
+        code, purity = [], []
+        for src_g, dst_g in ((g0, g1), (g1, g0)):
+            delta = states[src_g][:, :, i] - states[dst_g][:, :, i]
+            shift = delta.mean(0, keepdim=True)
+            out, _ = _run_with_override(model, u[dst_g], (i, states[dst_g][:, :, i] + shift))
+            code.append(towards(out, src_g))
+            purity.append((shift.pow(2).sum() / delta.pow(2).sum(-1).sum(-1).mean().clamp(min=1e-12)).item())
+        with _BlocksOff(model, [i]):
+            follow, agree, ignored = summary({g: model(u[g]).squeeze(-1) for g in task.goals})
+        rows.append({"block": i, "transfer": float(np.mean(tr)), "code_transfer": float(np.mean(code)),
+                     "code_purity": float(np.mean(purity)),
+                     "ko_follow": follow, "ko_agree": agree, "ko_ignored": ignored,
+                     "reads_cue": bool((gates["in"][i, n_bits:] >= threshold).any())})
+    # all cue readers swapped together: does the goal identity pass only through them?
+    readers = [r["block"] for r in rows if r["reads_cue"]]
+    tr_readers = float("nan")
+    if readers:
+        tr = []
+        for src_g, dst_g in ((g0, g1), (g1, g0)):
+            g = model.gates()
+            src = model.sources(u[dst_g])
+            h = torch.zeros(len(x), model.cfg.n_blocks, model.cfg.dim)
+            for t in range(model.cfg.steps):
+                h = model.step(h, src, g).clone()
+                h[:, readers] = states[src_g][:, t, readers]
+            out = model.readout(h, g).squeeze(-1)
+            tr.append(towards(out, src_g))
+        tr_readers = float(np.mean(tr))
+    return rows, {"follow": follow0, "agree": agree0, "n_disagree": int(dis.sum()),
+                  "n_cue_readers": len(readers), "transfer_cue_readers": tr_readers}

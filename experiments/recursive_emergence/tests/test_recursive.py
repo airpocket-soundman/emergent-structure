@@ -247,3 +247,25 @@ def test_shuffled_labels_keep_the_base_rate_and_lose_the_structure():
     assert torch.equal(goal_output(x, "and_or"), y_real)  # the analysis side still sees the true structure
     assert LogicTask.from_args({"goals": ["and_or"], "context": False, "test_frac": 0.25, "seed": 2,
                                 "shuffle_labels": True}).shuffle_labels
+
+
+def test_goal_selector_test_needs_the_cue_and_reports_every_open_block():
+    import pytest
+
+    from experiments.recursive_emergence.environments import LogicTask
+    from experiments.recursive_emergence.metrics import goal_selector_test
+    from experiments.recursive_emergence.model import RecurrentBlockNet, RecurrentConfig
+
+    torch.manual_seed(0)
+    with pytest.raises(ValueError):
+        goal_selector_test(RecurrentBlockNet(RecurrentConfig(n_blocks=4, dim=4)), LogicTask())
+    task = LogicTask(goals=("and_or", "or_and"), context=True)
+    m = RecurrentBlockNet(RecurrentConfig(n_blocks=4, dim=4, n_sources=task.n_sources))
+    m.block_keep[3] = 0
+    rows, info = goal_selector_test(m, task)
+    assert [r["block"] for r in rows] == [0, 1, 2]
+    assert info["n_disagree"] == 96  # and_or and or_and differ on 96 of the 256 inputs
+    for r in rows:
+        for k in ("transfer", "code_transfer", "ko_follow", "ko_agree", "ko_ignored"):
+            assert 0.0 <= r[k] <= 1.0
+        assert 0.0 <= r["code_purity"] <= 1.0 + 1e-6
