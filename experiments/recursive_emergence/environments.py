@@ -70,6 +70,16 @@ class LogicTask:
     context: bool = False  # give a one-hot cue of the goal as extra input sources
     test_frac: float = 0.25
     seed: int = 0
+    # control: train on the answers of a fixed random permutation of the inputs (same base
+    # rate, no sub-problem structure). The analysis keeps using goal_output, the true structure.
+    shuffle_labels: bool = False
+
+    @classmethod
+    def from_args(cls, a) -> "LogicTask":
+        """The task of a run, from its argparse namespace or the args saved in config.json."""
+        a = a if isinstance(a, dict) else vars(a)
+        return cls(goals=tuple(a["goals"]), context=a["context"], test_frac=a["test_frac"], seed=a["seed"],
+                   shuffle_labels=a.get("shuffle_labels", False))
 
     def __post_init__(self):
         for g in self.goals:
@@ -82,6 +92,7 @@ class LogicTask:
         self.test_idx = perm[:n_test].sort().values
         self.train_idx = perm[n_test:].sort().values
         self.x = x
+        self.label_perm = torch.randperm(len(x), generator=torch.Generator().manual_seed(self.seed + 1000))             if self.shuffle_labels else None
 
     @property
     def n_sources(self) -> int:
@@ -109,4 +120,6 @@ class LogicTask:
         u = self.encode(x, goal)
         if noise > 0:
             u = u + noise * torch.randn(u.shape, generator=gen)
-        return u, goal_output(x, goal), x
+        if self.label_perm is None:
+            return u, goal_output(x, goal), x
+        return u, goal_output(self.x[self.label_perm], goal)[idx], x

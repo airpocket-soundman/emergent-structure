@@ -233,3 +233,17 @@ def test_compare_groups_counts_and_controls(tmp_path):
     assert got["特化したブロックの割合"][1:3] == ("0.67", "0.25")
     assert got["特化したブロック(正解率 0.95 以上の種だけ)"][2] == "1.00(n=1)"
     assert drop == 0.0
+
+
+def test_shuffled_labels_keep_the_base_rate_and_lose_the_structure():
+    from experiments.recursive_emergence.environments import LogicTask, goal_output
+
+    real, shuf = LogicTask(seed=2), LogicTask(seed=2, shuffle_labels=True)
+    _, y_real, x = real.split("and_or", "all")
+    _, y_shuf, x2 = shuf.split("and_or", "all")
+    assert torch.equal(x, x2) and y_real.sum() == y_shuf.sum()  # same inputs, same base rate
+    assert (y_real != y_shuf).float().mean() > 0.2  # but other answers
+    assert torch.equal(shuf.split("and_or", "test")[1], y_shuf[shuf.test_idx])  # parts agree with "all"
+    assert torch.equal(goal_output(x, "and_or"), y_real)  # the analysis side still sees the true structure
+    assert LogicTask.from_args({"goals": ["and_or"], "context": False, "test_frac": 0.25, "seed": 2,
+                                "shuffle_labels": True}).shuffle_labels

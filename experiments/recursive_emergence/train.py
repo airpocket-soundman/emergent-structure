@@ -112,6 +112,8 @@ def parse_args(argv=None):
     p.add_argument("--switch-every", type=int, default=500)
     p.add_argument("--context", action="store_true", help="give a one-hot cue of the goal as input sources")
     p.add_argument("--test-frac", type=float, default=0.25)
+    p.add_argument("--shuffle-labels", action="store_true",
+                   help="control: train on the answers of a fixed random permutation of the inputs")
     p.add_argument("--noise", type=float, default=0.0, help="Gaussian noise on the +-1 inputs during training")
     p.add_argument("--blocks", type=int, default=16)
     p.add_argument("--dim", type=int, default=16)
@@ -153,7 +155,7 @@ def main(argv=None):
         log_f.write(msg + "\n")
         log_f.flush()
 
-    task = LogicTask(goals=tuple(args.goals), context=args.context, test_frac=args.test_frac, seed=args.seed)
+    task = LogicTask.from_args(args)
     cfg = RecurrentConfig(n_blocks=args.blocks, dim=args.dim, n_sources=task.n_sources, steps=args.steps,
                           topology=args.topology, leak_init=args.leak, learn_leak=not args.fixed_leak)
     model = RecurrentBlockNet(cfg).to(dev)
@@ -190,7 +192,7 @@ def reanalyse(run_dir):
     run_dir = Path(run_dir)
     conf = json.loads((run_dir / "config.json").read_text(encoding="utf-8"))
     a = conf["args"]
-    task = LogicTask(goals=tuple(a["goals"]), context=a["context"], test_frac=a["test_frac"], seed=a["seed"])
+    task = LogicTask.from_args(a)
     ckpt = torch.load(run_dir / "model.pt", map_location="cpu")
     model = RecurrentBlockNet(RecurrentConfig(**ckpt["config"]))
     model.load_state_dict(ckpt["state_dict"])

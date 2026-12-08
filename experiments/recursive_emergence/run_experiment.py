@@ -183,7 +183,7 @@ def _blocktest_one(run_dir):
     torch.set_num_threads(1)
     run_dir = Path(run_dir)
     a = json.loads((run_dir / "config.json").read_text(encoding="utf-8"))["args"]
-    task = LogicTask(goals=tuple(a["goals"]), context=a["context"], test_frac=a["test_frac"], seed=a["seed"])
+    task = LogicTask.from_args(a)
     ckpt = torch.load(run_dir / "model.pt", map_location="cpu")
     model = RecurrentBlockNet(RecurrentConfig(**ckpt["config"]))
     model.load_state_dict(ckpt["state_dict"])

@@ -28,7 +28,7 @@ from .train import accuracy
 def load_run(run_dir):
     conf = json.loads((run_dir / "config.json").read_text(encoding="utf-8"))
     a = conf["args"]
-    task = LogicTask(goals=tuple(a["goals"]), context=a["context"], test_frac=a["test_frac"], seed=a["seed"])
+    task = LogicTask.from_args(a)
     return conf, a, task
 
 
