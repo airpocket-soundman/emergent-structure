@@ -94,7 +94,7 @@ def conditions(root):
         if runs:
             rows.append((d.name, runs))
     head = " | ".join(f"x={a}" if a == b else f"x={a}〜{b}" for a, b in RANGES)
-    lines = [f"| 条件 | 刺激 | 群の長さ | Hebb | 形 / 目盛り | 種 | 発火率 | σ̂ | つなぎ替え | 双方向 | 別の帯へ: {head} | 向き: {head} | 同期: {head} |",
+    lines = [f"| 条件 | 刺激 | 群の長さ | Hebb | 形 / 目盛り / 窓 | 種 | 発火率 | σ̂ | つなぎ替え | 双方向 | 別の帯へ: {head} | 向き: {head} | 同期: {head} |",
              "|---|---|---|---|---|---|---|---|---|---|" + "---|" * (3 * len(RANGES))]
     for name, runs in rows:
         c = runs[0][0]
@@ -104,7 +104,7 @@ def conditions(root):
                             for r in runs]) for a, b in RANGES]
         g = lambda k: np.nanmean([r[6][k] for r in runs])
         lines.append(f"| {name} | {c['stim']} | {c['group_steps']} | {c['eta_hebb']:g} | {c.get('hebb_mode', 'ratio')} / "
-                     f"{c.get('hebb_scale', 1):g} | {len(runs)} | {g('rate'):.4f} | {g('sigma_hat'):.3f} "
+                     f"{c.get('hebb_scale', 1):g} / {c.get('hebb_window', 0):g} | {len(runs)} | {g('rate'):.4f} | {g('sigma_hat'):.3f} "
                      f"| {g('turnover_per_unit'):.3f} | {np.mean([r[5] for r in runs]):.3f} | "
                      + " | ".join(f"{v:.3f}" for v in cross) + " | " + " | ".join(f"{v:+.2f}" for v in dirn)
                      + " | " + " | ".join(f"{v:.2g}" for v in lock) + " |")

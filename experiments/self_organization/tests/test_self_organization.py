@@ -140,3 +140,23 @@ def test_spatial_hebb_diff_uses_the_reverse_pair():
     assert (sub.post[sub.rev] == sub.pre).all() and (sub.pre[sub.rev] == sub.post).all()
     sub.run(2000)
     assert np.isfinite(sub.c).all()
+
+
+def test_hebb_window_matches_chance_for_independent_units():
+    from experiments.self_organization.substrate import window_sum
+
+    for win in (0.0, 5.0):
+        cfg = Config(n=64, n_in=8, h0=0.01, eta_home=0.0, eta_hebb=0.0, hebb_window=win, seed=3)
+        sub = Substrate(cfg)  # no connection ever forms: the units fire independently
+        sub.run(30000)
+        off = ~sub.eye
+        ratio = sub.e[off] / (np.outer(sub.r, sub.r)[off] * window_sum(cfg))
+        assert abs(ratio.mean() - 1) < 0.1, (win, ratio.mean())
+
+
+def test_spatial_hebb_window_runs():
+    from experiments.self_organization.spatial import SpatialConfig, SpatialSubstrate
+
+    sub = SpatialSubstrate(SpatialConfig(side=8, radius=2.5, hebb_mode="diff", hebb_window=10.0, seed=1))
+    sub.run(2000)
+    assert np.isfinite(sub.c).all() and sub.tr.max() > 0

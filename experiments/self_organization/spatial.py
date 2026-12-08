@@ -15,7 +15,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from .substrate import Config, Substrate, hebb_term
+from .substrate import Config, Substrate, hebb_term, window_decay, window_sum
 
 
 @dataclass
@@ -62,8 +62,9 @@ class SpatialSubstrate(Substrate):
         self.theta_on = cfg.theta_on + cfg.spread * self.rng.standard_normal(m)
         self.age = np.zeros(m)
         self.s = np.zeros(n, bool)
+        self.tr = np.zeros(n)
         self.r = np.full(n, cfg.rate_target)
-        self.e = np.full(m, cfg.rate_target ** 2)
+        self.e = np.full(m, cfg.rate_target ** 2 * window_sum(cfg))
         self.co = np.zeros(m)
         self.n_on = np.zeros(m, np.int32)
         self.n_off = np.zeros(m, np.int32)
@@ -102,7 +103,12 @@ class SpatialSubstrate(Substrate):
         else:
             new = self.rng.random(cfg.n) < 1 - np.exp(-lam)
             new &= ~self.s
-        if new.any() and self.s.any():
+        if cfg.hebb_window > 0:
+            self.tr = self.tr * window_decay(cfg) + self.s
+            if new.any():
+                hit = new[self.post]
+                self.co[hit] += self.tr[self.pre[hit]]
+        elif new.any() and self.s.any():
             self.co += new[self.post] & self.s[self.pre]
         self.r += (new - self.r) / cfg.tau_r
         self.s = new
@@ -118,7 +124,7 @@ class SpatialSubstrate(Substrate):
         self.e = decay * self.e + (1 - decay) * self.co / k
         self.co[:] = 0
         grow = np.clip((cfg.rate_target - self.r) / cfg.rate_target, -1, 1)
-        hebb = hebb_term(cfg, self.e, self.e[self.rev], self.r[self.post] * self.r[self.pre])
+        hebb = hebb_term(cfg, self.e, self.e[self.rev], self.r[self.post] * self.r[self.pre] * window_sum(cfg))
         self.c += k * (cfg.eta_home * (grow[self.post] + grow[self.pre]) / 2 + cfg.eta_hebb * hebb)
         np.clip(self.c, -cfg.c_lim, cfg.c_lim, out=self.c)
         self.age[self.a] += k

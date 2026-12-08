@@ -19,6 +19,8 @@ hebb_mode = "diff" compares the order instead: j-then-i minus i-then-j co-activi
 chance), a form close to spike-timing-dependent plasticity. Correlations that are the same in both
 orders (common drive) cancel; the order of the firing remains.
 
+hebb_window > 0 widens "just before" from one step to a decaying window of earlier steps.
+
 Both act on a continuous drive c[i, j] of every possible connection, never on A directly. The
 connection itself has hysteresis: an absent connection forms when c > theta_on[i, j]; a present
 one is kept until c < theta_on[i, j] - width - inertia * (1 - exp(-age / tau_age)). width = 0
@@ -56,6 +58,8 @@ class Config:
     eta_hebb: float = 1e-4  # per step
     hebb_mode: str = "ratio"  # ratio: co-activity j-then-i over chance, minus 1 | diff: j-then-i minus i-then-j, over chance
     hebb_scale: float = 1.0  # the Hebb term is divided by this before it is clipped to [-1, 1]
+    hebb_window: float = 0.0  # 0: "j then i" means j at t, i at t + 1; > 0: j at any earlier step, weighted
+    # exp(-(lag - 1) / hebb_window) (a trace of j's spikes), and chance is scaled by the sum of the weights
     theta_on: float = 0.5
     width: float = 0.3
     spread: float = 0.05
@@ -68,6 +72,15 @@ class Config:
 
     def to_dict(self):
         return asdict(self)
+
+
+def window_decay(cfg):
+    return float(np.exp(-1 / cfg.hebb_window)) if cfg.hebb_window > 0 else 0.0
+
+
+def window_sum(cfg):
+    """Sum of the weights of all lags: the co-activity of two independent units is r_i r_j times this."""
+    return 1 / (1 - window_decay(cfg))
 
 
 def hebb_term(cfg, e_fwd, e_rev, chance):
@@ -92,10 +105,11 @@ class Substrate:
         self.age = np.zeros((n, n))
         self.s = np.zeros(n, bool)
         self.r = np.full(n, cfg.rate_target)
-        self.e = np.full((n, n), cfg.rate_target ** 2)
+        self.e = np.full((n, n), cfg.rate_target ** 2 * window_sum(cfg))
         self.co = np.zeros((n, n))  # co-activity counts since the last plastic update
         self.n_on = np.zeros((n, n), np.int32)
         self.n_off = np.zeros((n, n), np.int32)
+        self.tr = np.zeros(n)  # trace of each unit's past spikes (hebb_window > 0)
         self.t = 0
         self.eye = np.eye(n, dtype=bool)
         self.boundary = np.zeros(n, bool)
@@ -142,9 +156,16 @@ class Substrate:
         else:
             new = self.rng.random(cfg.n) < 1 - np.exp(-lam)
             new &= ~self.s  # refractory
-        post, pre = np.flatnonzero(new), np.flatnonzero(self.s)
-        if len(post) and len(pre):
-            self.co[np.ix_(post, pre)] += 1
+        post = np.flatnonzero(new)
+        if cfg.hebb_window > 0:
+            self.tr = self.tr * window_decay(cfg) + self.s
+            pre = np.flatnonzero(self.tr > 1e-3)
+            if len(post) and len(pre):
+                self.co[np.ix_(post, pre)] += self.tr[pre]
+        else:
+            pre = np.flatnonzero(self.s)
+            if len(post) and len(pre):
+                self.co[np.ix_(post, pre)] += 1
         self.r += (new - self.r) / cfg.tau_r
         self.s = new
         self.t += 1
@@ -159,7 +180,7 @@ class Substrate:
         self.e = decay * self.e + (1 - decay) * self.co / k
         self.co[:] = 0
         grow = np.clip((cfg.rate_target - self.r) / cfg.rate_target, -1, 1)
-        hebb = hebb_term(cfg, self.e, self.e.T, np.outer(self.r, self.r))
+        hebb = hebb_term(cfg, self.e, self.e.T, np.outer(self.r, self.r) * window_sum(cfg))
         self.c += k * (cfg.eta_home * (grow[:, None] + grow[None, :]) / 2 + cfg.eta_hebb * hebb)
         np.clip(self.c, -cfg.c_lim, cfg.c_lim, out=self.c)
         self.age[self.A] += k
