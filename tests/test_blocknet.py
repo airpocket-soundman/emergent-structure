@@ -112,3 +112,15 @@ def test_train_cli_smoke(tmp_path):
     assert (tmp_path / "roles.png").exists()
     assert (tmp_path / "metrics.json").exists()
     assert 0.0 <= summary["test_acc_final"] <= 1.0
+
+
+def test_sweep_runs_and_summarises(tmp_path):
+    from emergent.sweep import main as sweep_main
+
+    root = tmp_path / "sweep"
+    sweep_main(["run", "--lams", "0", "0.3", "--seeds", "0", "--epochs", "1", "--root", str(root),
+                "--", "--synthetic", "--finetune-epochs", "0", "--limit", "256"])
+    sweep_main(["summary", "--root", str(root), "--fig", str(root / "fig.png")])
+    assert (root / "summary.csv").read_text(encoding="utf-8").count("\n") == 3  # header + 2 runs
+    assert "| none | 0.3 | 1 |" in (root / "summary.md").read_text(encoding="utf-8")
+    assert (root / "fig.png").exists()
