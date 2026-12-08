@@ -74,11 +74,49 @@ def ratio(f, b):
     return (f - b) / (f + b) if f + b else np.nan
 
 
+RANGES = ((0, 0), (1, 2), (3, 5), (6, 10), (11, 31))
+
+
+def conditions(root):
+    """One condition per subdirectory of root (spatial runs only): share of connections into
+    another band and direction across bands, per range of sender columns, and the locking."""
+    rows = []
+    for d in sorted(p for p in Path(root).iterdir() if p.is_dir()):
+        runs = []
+        for f in sorted(d.glob("*/structure.npz")):
+            m = json.loads((f.parent / "metrics.json").read_text(encoding="utf-8"))
+            c = m["config"]
+            z = np.load(f)
+            fw, bw = spatial_asym(z, c["side"], c["n_groups"])
+            runs.append((c, spatial_cross(z, c["side"], c["n_groups"]), fw, bw, m["by_column"]["locking"]))
+        if runs:
+            rows.append((d.name, runs))
+    head = " | ".join(f"x={a}" if a == b else f"x={a}〜{b}" for a, b in RANGES)
+    lines = [f"| 条件 | 刺激 | 群の長さ | Hebb | 種 | 別の帯へ: {head} | 向き: {head} | 同期: {head} |",
+             "|---|---|---|---|---|" + "---|" * (3 * len(RANGES))]
+    for name, runs in rows:
+        c = runs[0][0]
+        cross = [np.mean([r[1][a:b + 1].mean() for r in runs]) for a, b in RANGES]
+        dirn = [ratio(sum(r[2][a:b + 1].sum() for r in runs), sum(r[3][a:b + 1].sum() for r in runs)) for a, b in RANGES]
+        lock = [np.nanmean([np.nanmean([np.nan if r[4].get(str(x)) is None else r[4][str(x)] for x in range(a, b + 1)])
+                            for r in runs]) for a, b in RANGES]
+        lines.append(f"| {name} | {c['stim']} | {c['group_steps']} | {c['eta_hebb']:g} | {len(runs)} | "
+                     + " | ".join(f"{v:.3f}" for v in cross) + " | " + " | ".join(f"{v:+.2f}" for v in dirn)
+                     + " | " + " | ".join(f"{v:.2g}" for v in lock) + " |")
+    return "\n".join(lines) + "\n"
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--root", required=True)
+    p.add_argument("--conditions", action="store_true", help="root holds one subdirectory per condition (spatial)")
     args = p.parse_args(argv)
     root = Path(args.root)
+    if args.conditions:
+        text = conditions(root)
+        (root / "order_conditions.md").write_text(text, encoding="utf-8")
+        print(text)
+        return
 
     sp = defaultdict(list)  # (radius, stim) -> list of (fwd, bwd) per column
     cr = defaultdict(list)  # (radius, stim) -> share of connections into another band, per column
