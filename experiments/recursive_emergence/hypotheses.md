@@ -55,10 +55,107 @@
 | 臨界 | LayerNorm で活動の大きさを毎ステップ固定。入力ごとに 6 ステップだけ動く静的な課題で、なだれを測れない |
 | 課題 | 入れ子は2段(XOR とその組み合わせ) |
 
-## 関連研究(この考察で挙げたもの)
+## 先行研究の調査(2026-12-08)
 
-- 学習信号を作る回路: Jaderberg ら(2017)Decoupled Neural Interfaces(合成勾配)、Lee ら(2015)difference target propagation、Akrout ら(2019)学習されるフィードバック重み、Sacramento ら(2018)樹状突起での誤差表現、Bellec ら(2020)e-prop
-- 構造の可塑性: Bellec ら(2018)DEEP R、Mocanu ら(2018)SET、Evci ら(2020)RigL
-- 書き込みによる機能的な接続: Schmidhuber(1992)fast weights、Ha ら(2016)HyperNetworks、Schlag・Irie・Schmidhuber(2021)線形 Transformer と fast weight programmer、Masse ら(2018)文脈依存のゲート、Marder の口胃神経節(同じ配線の上で、神経修飾物質が機能的な回路を組み替える)
-- 臨界: Beggs & Plenz(2003)神経のなだれ、Kinouchi & Copelli(2006)臨界での反応範囲の最大化、Levina・Herrmann・Geisel(2007)シナプスの抑圧による自己組織化臨界、Moretti & Muñoz(2013)階層的モジュールネットワークのグリフィス相、Schoenholz ら(2017)深いネットワークの学習とカオスの縁
-- 閉包: Scaffolding layered control architectures through constraint closure(2022、仕様 9 章)
+仮説ごとに、近い先行研究と、この研究との違いをまとめました。書誌は検索で確かめましたが、本文まで読んだものは多くありません。数値や細部を引用するときは原典で確かめてください。
+
+### H9 E2E の必要性:反対の証拠に注意
+
+| 文献 | 内容 | この研究との関係 |
+|---|---|---|
+| Löwe, O'Connor & Veeling(NeurIPS 2019)Putting An End to End-to-End(Greedy InfoMax) | ネットワークを勾配の流れない部分に分け、各部分を局所的な自己教師の目的で学習させても、上の部分ほど良い表現が育つ。 | **H9 への反対の証拠。** 局所的な学習でも、層を重ねた表現は育つ。 |
+| Nøkland & Eidnes(ICML 2019)Training Neural Networks with Local Error Signals | 各層に小さな補助ネットワークを付けて局所的な誤差を作ると、層ごとの学習で、全体の誤差逆伝播に近い結果が出る。 | 同上。ただし学習信号を作る補助ネットワークは、人が設計して付けている。 |
+| Vezhnevets ら(ICML 2017)FeUdal Networks。元は Dayan & Hinton(1993)feudal RL | 上位(Manager)が下位(Worker)に目標を渡し、下位は目標に従うことへの内的な報酬で学ぶ。**両者の間に勾配は流れない**。上位は環境の報酬だけで学ぶ。 | 「管理者」の工学での実例。勾配がなくても、結果(報酬)が全体の学習に届けば階層は働く。 |
+
+**含意:** H9 の「E2E」は「誤差逆伝播」ではなく、「結果に向けた学習信号が全体に届き、全体が同時に学習すること」と定義する必要があります。局所的な学習で表現が育つことは、上の研究で既に示されています。H9 で比べるべきなのは、表現の質ではなく、**管理の関係(上位が下位を選び、教える関係)が現れるか**です。比較群は、「部分ごとに局所的な目的で学習する(Greedy InfoMax 型)」と「結果からの信号が全体に届く」の対比にします。
+
+### H10 学習信号の回路
+
+| 文献 | 内容 | この研究との関係 |
+|---|---|---|
+| Jaderberg ら(ICML 2017)Decoupled Neural Interfaces using Synthetic Gradients | 下位のモジュールが受け取るべき勾配を、別のモデルが予測して返す(合成勾配)。CIFAR-10 で全層を切り離しても、誤差逆伝播と同じ精度に届いた。 | 「上位が下位に学習信号を返す」の工学での原型。ただし勾配を予測するモデルは、設計して別に置いている。 |
+| Payeur ら(Nature Neuroscience 2021)Burst-dependent synaptic plasticity can coordinate learning in hierarchical circuits | バースト発火に依存する可塑性と樹状突起の性質があれば、上位の錐体細胞が下位の接続の可塑性を方向づけられる。既知の性質だけで、階層回路での貢献度の割り振りに足りる。 | **脳での最も直接の裏付け。** 上位が下位の学習を管理する仕組みが、局所的な性質だけで作れることを示している。 |
+| Lillicrap ら(Nature Communications 2016)フィードバック・アラインメント、Akrout ら(NeurIPS 2019)学習されるフィードバック重み | ランダムな固定のフィードバックでも学習が進む。フィードバックの重みを局所的に学習させると、さらに良くなる。 | ウェット型の比較の基準。学習信号の「向きの一致度」を測る方法の前例。 |
+| Bellec ら(Nature Communications 2020)e-prop | 局所的な適格度トレースと、広く届く学習信号の積で、リカレントネットワークを BPTT に近い形で学習させる。 | ウェット型の学習則の具体的な候補。 |
+| Miconi ら(ICLR 2019)Backpropamine | ネットワーク自身が出力する信号で、可塑性の強さ(神経修飾)を調節する。勾配で学習できる形にした。 | 「ネットワークが自分の学習を管理する」の実装例。調節の信号を出すニューロンは、設計で決めている。 |
+| Beaulieu ら(ECAI 2020)ANML | 神経修飾のネットワークが、予測のネットワークの順方向の計算と可塑性の両方をゲートする。メタ学習で作り、600 クラスを順に学べた。 | 活動と学習の両方を管理する上位の、工学での実例。ただし上位と下位は別のネットワークとして設計されている。 |
+
+**含意:** 学習信号を作る回路は、工学でも脳の理論でも有効だと示されています。ただし、どれも**教師役を設計で置いている**か、脳の既知の解剖(樹状突起の区画など)を前提にしています。均質な基盤の中から教師役が現れるか、それが階層の上位側にいるかを測った研究は、見つかりませんでした。H10 の新しさはここにあります。
+
+### H11 構造の可塑性
+
+| 文献 | 内容 | この研究との関係 |
+|---|---|---|
+| Butz & van Ooyen の構造可塑性モデル(2009 年頃から) | 各ニューロンが軸索側と樹状突起側の「要素」を持ち、二つが出会うとシナプスができる。活動が設定値より低ければ要素を増やし、高ければ減らす(恒常性による構造可塑性)。損傷後の皮質の再編を説明した。 | **接続の定義を各ニューロンが持つ形の、計算論的神経科学での実例。** H12 の物理層の設計にそのまま使える。 |
+| Kappel ら(eNeuro 2018)A dynamic connectome supports the emergence of stable computational function through reward-based learning | 報酬で調節されるシナプスの書き換え(生成と消去)を、ネットワーク構成の標本抽出として定式化した。接続が入れ替わり続けても、計算の機能は安定する。 | 評価(報酬)による構造の書き換えの理論。「書き換えが続いても機能が保たれる」は、H11 の安定性と可塑性の両立の前例。 |
+| Bellec ら(ICLR 2018)DEEP R、Mocanu ら(2018)SET、Evci ら(ICML 2020)RigL | 接続を切ることと生やすことを繰り返しながら、疎なネットワークを学習させる。 | 工学での実装の候補。いずれも全体の制御で書き換えていて、各ユニットが自分の接続を決める形ではない。 |
+| Najarro, Sudhakaran & Risi(ALIFE 2023)Neural Developmental Programs | 局所的な通信だけを使う別のネットワークが、ネットワークの成長を導く。 | 構造を育てる側も学習で作る例。育てる側は別のネットワークとして置かれている。 |
+
+### H12 物理層と機能層、H13 接続の節約
+
+| 文献 | 内容 | この研究との関係 |
+|---|---|---|
+| Marder(Neuron 2012)Neuromodulation of neuronal circuits: back to the future | 解剖学的な接続(コネクトーム)は最小限の構造を与えるだけで、神経修飾の環境が、行動を生む機能的な回路を組み立てて決める。 | **物理層と機能層の二層の、脳での直接の裏付け。** ホログラフィック(同じ配線の上で、状況に応じて別の回路が働く)の実例。 |
+| Irie, Schlag, Csordás & Schmidhuber(ICML 2022)A Modern Self-Referential Weight Matrix That Learns to Modify Itself | 重み行列が、外積の書き込みで自分自身を書き換え続ける。原理的には、学習の学習、その学習、と再帰的な自己改善ができる。 | **H12 の閉包(書き込みの経路も書き込みの対象)に最も近い工学の研究。** ただし一枚の行列で、階層が現れるかや、誰が書いているかは調べていない。 |
+| Schmidhuber(1992)fast weights、Schlag, Irie & Schmidhuber(ICML 2021)線形 Transformer は fast weight programmer、Ha ら(ICLR 2017)HyperNetworks | 遅いネットワークが、速いネットワークの重みを書き込む。 | 書き込みの仕組みの原型。書き手と書かれる側は、設計で分けている。 |
+| Kirsch & Schmidhuber(NeurIPS 2021)Meta Learning Backpropagation And Improving It(VSML) | ネットワークの各重みを、同じ重みを共有する小さな LSTM に置き換える。順方向に動かすだけで誤差逆伝播を実装でき、誤差逆伝播と違う学習則も見つかった。 | **均質なユニットが、学習則そのものを担う例。** 「各ユニットが同じ形の定義を持つ」の工学での前例。 |
+| Goyal ら(ICLR 2021)Recurrent Independent Mechanisms | 独立に動く複数のモジュールが、鍵と問い合わせの照合(注意)を通じて、まばらにだけ情報をやり取りする。 | 鍵と問い合わせで接続を決める形の実例。ただし接続は毎ステップの注意で、構造の可塑性はない。 |
+| Cheung ら(NeurIPS 2019)Superposition of many models into one | 文脈ごとの信号で重みをほぼ直交する部分空間に回し、一組のパラメーターに多くのモデルを重ねて保存する。互いの干渉は小さい。 | **H13(接続の節約)の工学での直接の裏付け。** 重ねられる数を測る方法の前例にもなる。 |
+| Masse ら(PNAS 2018)文脈依存のゲート | 課題ごとに一部のユニットだけを働かせると、忘却が減る。 | 刺激・文脈に応じて必要な部分だけが働く形の効果。 |
+
+### H14 フラクタルな再帰
+
+| 文献 | 内容 | この研究との関係 |
+|---|---|---|
+| Bassett ら(PLoS Computational Biology 2010)Efficient physical embedding of topologically complex information processing networks in brains and computer circuits | ヒトの脳、線虫の神経系、高性能な計算機の回路は、どれも Rent の法則(ブロックの大きさと、外へ出る接続の数のべき乗則)に従う。階層的なモジュール構造を持ち、配線のコストを抑えつつ複雑さを得ている。 | **H13・H14 の脳での裏付け。** 階層をまたいだべき乗則(Rent 指数)は、H14 の自己相似を測る指標の候補。 |
+| Gallos, Makse & Sigman(PNAS 2012)A small world of weak ties provides optimal global integration of self-similar modules | 脳の機能的ネットワークで、強い接続が作るモジュールは自己相似(フラクタル)。弱い接続が加わって、全体が小さな世界になる。 | 脳の機能的ネットワークにフラクタルなモジュールがある証拠。強い接続と弱い接続の二層は、物理層と機能層の二層とも対応づけられる。 |
+| Mengistu ら(PLoS Computational Biology 2016)The Evolutionary Origins of Hierarchy | 進化のシミュレーションで、接続のコストがないと、課題が階層的でも階層は生まれなかった。コストがあると、モジュールと階層の両方が生まれ、適応もしやすくなった。 | 配線のコストが階層を生む条件。H14 の比較群(コストの有無)の設計に使える。 |
+
+**含意:** 脳がフラクタル・階層的なモジュール構造を持ち、それが配線の節約と関係することは、よく裏付けられています。ただし、**同じ抽象化のルールを再帰的に当てはめることで、学習の中から**その構造が生まれることを示した研究は、見つかりませんでした。
+
+### H15 自己組織化臨界
+
+| 文献 | 内容 | この研究との関係 |
+|---|---|---|
+| Moretti & Muñoz(Nature Communications 2013)Griffiths phases and the stretching of criticality in brain networks | 脳ネットワークの不規則で階層的・モジュール的な構造は、臨界点を一点ではなく広い範囲(グリフィス相)に引き伸ばす。線虫とヒトのコネクトームでも確かめた。 | **H14 と H15 をつなぐ直接の根拠。** フラクタル・階層的な構造が、臨界に留まることを容易にする。 |
+| Kaiser & Hilgetag(Frontiers in Neuroinformatics 2010)Optimal hierarchical modular topologies for producing limited sustained activation | 階層的で多重のモジュールを持つネットワークは、活動が消えもせず飽和もしない状態を、ランダムなネットワークより保ちやすい。規模が大きいほど、階層の段数やモジュール数が多い構成が最適になった。 | 同上。規模と階層の段数の関係は、H14 の予測と合う。 |
+| Levina, Herrmann & Geisel(Nature Physics 2007)Dynamical synapses causing self-organized criticality | シナプスの抑圧(使うと一時的に弱まる性質)だけで、広い範囲のパラメーターで臨界のなだれが現れる。後の研究は、厳密には「準臨界」だと指摘している。 | 臨界に自分で留まる仕組みの候補。 |
+| Del Papa, Priesemann & Triesch(PLOS ONE 2017)Criticality meets learning(SORN) | 複数の可塑性(構造可塑性を含む)を持つリカレントネットワークが、ランダムな入力の下で臨界の特徴を示す状態に自己組織化した。ただし、臨界の特徴に必要な雑音は、単純な学習課題の成績を下げた。可塑性は臨界に達するのに必要だが、保つのには要らなかった。 | **注意すべき結果。** 臨界と学習の成績が両立しない場合がある。H15 の「臨界は深い階層の学習の必要条件」とは緊張関係にある。 |
+| Schoenholz ら(ICLR 2017)Deep Information Propagation | ランダムに初期化したネットワークでは、秩序とカオスの境目に近いほど、信号と勾配が深くまで伝わり、深いネットワークを学習できる。秩序側は勾配の消失、カオス側は爆発に対応する。 | 「臨界が深い再帰の学習の条件」の工学での根拠。 |
+| Beggs & Plenz(J. Neurosci. 2003)神経のなだれ、Kinouchi & Copelli(Nature Physics 2006)臨界での反応範囲の最大化 | 皮質の活動は、べき分布に従うなだれを示す。臨界で、入力に反応できる幅が最大になる。 | 測る指標(分岐比、なだれの分布)の出典。 |
+
+### 全体を通して:近い研究と、この研究の位置
+
+- **最も近い研究**は、自己参照の重み行列(Irie ら 2022)、VSML(Kirsch & Schmidhuber 2021)、バースト依存の可塑性(Payeur ら 2021)、神経修飾による機能的回路の組み立て(Marder 2012)、階層構造と臨界(Moretti & Muñoz 2013)です。
+- 個々の要素(上位が下位に学習信号を返す、ネットワークが自分を書き換える、構造が可塑的、階層構造が臨界を広げる)には、どれも先行研究があります。
+- **見つからなかったのは、これらを一つの均質な基盤でつなぐ研究**です。均質なユニットが同じ形の書き込みの仕組みだけを持ち、その中から、管理と教師の役割を持つ上位が再帰的に現れるか。その段数が臨界とフラクタルな構造に支えられているか。ここが、この研究で新しく問える点です。
+- 注意すべき反対の証拠は二つです。局所的な学習でも層を重ねた表現は育つこと(Greedy InfoMax など、H9)。臨界の特徴と学習の成績が両立しない場合があること(Del Papa ら 2017、H15)。
+
+### 調べた資料
+
+- [Kirsch & Schmidhuber, arXiv:2012.14905](https://arxiv.org/abs/2012.14905v3)
+- [Irie ら, ICML 2022](https://proceedings.mlr.press/v162/irie22b.html)
+- [Miconi ら, Backpropamine](https://arxiv.org/abs/2002.10585v1)
+- [Butz & van Ooyen の構造可塑性モデル(総説, PMC5236059)](https://pmc.ncbi.nlm.nih.gov/articles/PMC5236059)
+- [Moretti & Muñoz, arXiv:1308.6661](https://arxiv.org/abs/1308.6661v1)
+- [Bassett ら, PMC2858671](https://pmc.ncbi.nlm.nih.gov/articles/PMC2858671)
+- [Cheung ら, NeurIPS 2019](https://proceedings.neurips.cc/paper/2019/hash/4c7a167bb329bd92580a99ce422d6fa6-Abstract.html)
+- [Löwe ら, arXiv:1905.11786](https://arxiv.org/abs/1905.11786v3)
+- [Del Papa ら, PMC5446191](https://pmc.ncbi.nlm.nih.gov/articles/PMC5446191)
+- [Najarro ら, arXiv:2307.08197](https://arxiv.org/abs/2307.08197v1)
+- [Goyal ら, arXiv:1909.10893](https://arxiv.org/abs/1909.10893v6)
+- [Wilson & Prescott, PMC8710877](https://pmc.ncbi.nlm.nih.gov/articles/PMC8710877)
+- [Payeur ら, Nature Neuroscience 2021](https://www.nature.com/articles/s41593-021-00970-x.pdf)
+- [Kappel ら, PMC5913731](https://pmc.ncbi.nlm.nih.gov/articles/PMC5913731)
+- [Vezhnevets ら, ICML 2017](https://proceedings.mlr.press/v70/vezhnevets17a.html)
+- [Kaiser & Hilgetag, PMC2876872](https://pmc.ncbi.nlm.nih.gov/articles/PMC2876872)
+- [Beaulieu ら, arXiv:2002.09571](https://arxiv.org/abs/2002.09571v2)
+- [Levina ら, arXiv:0712.1003](https://www.arxiv.org/abs/0712.1003)
+- [Schoenholz ら, arXiv:1611.01232](https://www.arxiv.org/abs/1611.01232)
+- [Jaderberg ら, ICML 2017](https://proceedings.mlr.press/v70/jaderberg17a.html)
+- [Gallos ら, PMC3286928](https://pmc.ncbi.nlm.nih.gov/articles/PMC3286928)
+- [Marder, PubMed 23040802](https://pubmed.ncbi.nlm.nih.gov/23040802/)
+- [Nøkland & Eidnes, ICML 2019](https://proceedings.mlr.press/v97/nokland19a.html)
+- [Mengistu ら, PMC4900613](https://pmc.ncbi.nlm.nih.gov/articles/PMC4900613)
+
+Lillicrap ら(2016)、Akrout ら(2019)、Bellec ら(2018, 2020)、Mocanu ら(2018)、Evci ら(2020)、Ha ら(2017)、Schlag ら(2021)、Masse ら(2018)、Beggs & Plenz(2003)、Kinouchi & Copelli(2006)は、この調査では書誌を検索し直していません。
