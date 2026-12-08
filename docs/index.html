@@ -91,7 +91,7 @@ code{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:.9em;
     <div class="kicker">emergent-structure / 先行研究サーベイ</div>
     <h1>同じ形のブロックは、配線を学習すると役割を分けるか<br>― 先行事例リストと詳細</h1>
     <p class="lede">このプロジェクトでは、同じ形をした未分化のブロックを並べ、どこから入力を受け、どのブロックと話し、出力に使われるかをすべて学習で決めさせています。その結果、役割分化やモジュール構造が自然に現れるかを調べています。近い問いを扱った研究を7系統・30件に分けて整理し、このプロジェクトとの違いと、次の実験への示唆をまとめました。</p>
-    <div class="meta">作成: 2026年12月7日 ・ 更新: 2026年12月8日(<a href="#recursive">再帰的な階層の仮説 H9〜H15 と先行研究</a>を追加) ・ 書誌情報はウェブ検索で照合済み ・ 各研究の要約は論文の要旨と公開資料に基づく</div>
+    <div class="meta">作成: 2026年12月7日 ・ 更新: 2026年12月8日(<a href="#recursive">再帰的な階層の仮説 H9〜H17 と先行研究</a>を追加) ・ 書誌情報はウェブ検索で照合済み ・ 各研究の要約は論文の要旨と公開資料に基づく</div>
   </div>
 </header>
 
@@ -106,7 +106,7 @@ code{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:.9em;
   <a href="#shared">同一ユニット</a>
   <a href="#gate">学習可能なゲート</a>
   <a href="#implications">次の実験への示唆</a>
-  <a href="#recursive">再帰的な階層(H9〜H15)</a>
+  <a href="#recursive">再帰的な階層(H9〜H17)</a>
 </div></nav>
 
 <main class="wrap">
@@ -509,8 +509,8 @@ code{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:.9em;
 </section>
 
 <section id="recursive">
-  <h2>次の構想: 再帰的な階層の創発 ― 仮説 H9〜H15 と先行研究</h2>
-  <p class="sec-intro">2026年12月8日の議論で、次期構想「進化的足場形成による連続的・再帰的階層創発」(Phase 1 は <code>experiments/recursive_emergence/</code>)に、7つの仮説を加えました。この節では、その仮説と、仮説ごとの先行研究をまとめます。詳しい測り方と設計への含意は、リポジトリの <a href="https://github.com/airpocket-soundman/emergent-structure/blob/main/experiments/recursive_emergence/hypotheses.md">hypotheses.md</a> にあります。</p>
+  <h2>次の構想: 再帰的な階層の創発 ― 仮説 H9〜H17 と先行研究</h2>
+  <p class="sec-intro">2026年12月8日の議論で、次期構想「進化的足場形成による連続的・再帰的階層創発」(Phase 1 は <code>experiments/recursive_emergence/</code>)に、9つの仮説を加えました。この節では、その仮説と、仮説ごとの先行研究をまとめます。詳しい測り方と設計への含意は、リポジトリの <a href="https://github.com/airpocket-soundman/emergent-structure/blob/main/experiments/recursive_emergence/hypotheses.md">hypotheses.md</a> にあります。</p>
 
   <div class="box">
     <h3 style="margin-top:0">出発点となる見方(ユーザー)</h3>
@@ -521,6 +521,8 @@ code{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:.9em;
       <li><b>学習信号の回路。</b> L2 は、各 L1 に学習時の正しいフィードバックを与える回路を持つ。</li>
       <li><b>構造の可塑性と、接続の定義。</b> L1 は重みだけでなく構造も可塑的。接続の定義は各ニューロンが持つか、高次の役割を持つネットワークが、均質な物理層の上にホログラフィック的に(物理的に分けず、刺激に応じて必要な部分だけが働く形で)書き込む。</li>
       <li><b>その利点。</b> 物理的な接続を極端に増やさずに済む。階層がフラクタルなら、多層を低コストに作れる。活動には自己組織化臨界の特徴が含まれる。</li>
+      <li><b>規模。</b> LLM は抽象的なことを学習し、上位のレイヤーが創発しているように見える。スケーリングが必要な可能性があり、必要なのは充分な容量を持つ臨界のスケールなのかもしれない。</li>
+      <li><b>サンクチュアリ仮説。</b> 境界の効果のようなものがあり、境界から離れたところに臨界の定常エリアがあるのかもしれない。そこでは構造(結晶)の散逸が起きにくく、構造化のコアとなる。</li>
     </ul>
   </div>
 
@@ -536,6 +538,8 @@ code{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:.9em;
       <tr><td class="hid">H13 接続の節約</td><td>機能層への書き込みがあれば、物理的な接続を増やさずに多くの機能を載せられる。</td><td>同じ接続数で、書き込みのない基盤と同じか少ない数の機能しか載らない。</td></tr>
       <tr><td class="hid">H14 フラクタルな再帰</td><td>どの階層でも同じ抽象化のルールが働くことで、階層が自己相似に重なり、段を増やすコストが小さくなる。</td><td>自己相似が見られない、またはコストが段数にほぼ線形以上に増える。</td></tr>
       <tr><td class="hid">H15 自己組織化臨界</td><td>活動は自己組織化臨界の特徴を持つ。臨界は、掛け算的な書き込みが何段もの再帰を通って伝わるための条件で、深い階層を学習できるための必要条件でもある。</td><td>臨界から外した条件でも同じ段数の階層ができる、または臨界の指標と段数に関係がない。</td></tr>
+      <tr><td class="hid">H16 臨界の規模</td><td>各段の階層は、単位の数(と課題の深さ・多様さ)が臨界の規模を超えたときに相転移として現れる。その規模は、活動の臨界が段をまたいで広がれる大きさ(H17 のサンクチュアリが初めて現れる大きさ)で決まる。効くのは総容量だけでなく、「全体の容量は大きく、一つの単位の容量は小さい」という粒度との比。足場と再帰の仕組みは臨界の規模を下げる。単位の数を振る有限サイズスケーリングで、連続な秩序変数の立ち上がりを調べる。</td><td>系が大きくなっても立ち上がりが鋭くならない、または足場・再帰の有無で臨界の規模が変わらない。小さな規模で上位が現れないことは「判定できない」とする。</td></tr>
+      <tr><td class="hid">H17 サンクチュアリ仮説</td><td>入出力に接する境界の近くでは、外からの揺らぎで構造が散逸する。境界から離れた内部には、臨界のまま定常な領域(サンクチュアリ)があり、構造が散逸しにくく、構造化の核になる。L1 は境界側、上位は内部側に現れる。内部は、構造を壊さない程度に弱く、学習信号と活動が届く程度には、境界とつながっている必要がある。</td><td>境界からの距離による違いがない、上位の役割が境界側に先に現れる、またはすべての単位が境界に接する基盤でも同じ段数の階層が現れる。</td></tr>
     </tbody>
   </table>
   </div>
@@ -774,7 +778,69 @@ code{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:.9em;
     </dl>
   </article>
 
-  <p class="note">測る指標(分岐比、なだれの分布)は、神経のなだれ(Beggs &amp; Plenz 2003)と、臨界での反応範囲の最大化(Kinouchi &amp; Copelli 2006)に基づきます。閉包の考え方は、Wilson &amp; Prescott(2022)<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8710877">Scaffolding layered control architectures through constraint closure</a> を拠り所にしています。</p>
+  <p class="note">H16・H17 では、上記の Moretti &amp; Muñoz(2013)と Kaiser &amp; Hilgetag(2010)が、規模・階層・臨界を結ぶ根拠にもなります。測る指標(分岐比、なだれの分布)は、神経のなだれ(Beggs &amp; Plenz 2003)と、臨界での反応範囲の最大化(Kinouchi &amp; Copelli 2006)に基づきます。閉包の考え方は、Wilson &amp; Prescott(2022)<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8710877">Scaffolding layered control architectures through constraint closure</a> を拠り所にしています。</p>
+
+  <h3 class="hyp">H16 臨界の規模 ― 支持と留保の両面がある</h3>
+
+  <article class="paper rec">
+    <p class="ptitle"><span class="star">★</span> Are Emergent Abilities of Large Language Models a Mirage?</p>
+    <p class="pbib">R. Schaeffer, B. Miranda, S. Koyejo ・ NeurIPS 2023 ・ <a href="https://arxiv.org/abs/2304.15004">arXiv</a></p>
+    <dl class="pd">
+      <dt>内容</dt><dd>GPT-3 系の結果を 29 の指標で分析し直すと、25 の指標では急な出現は見られず、規模とともに連続的に伸びていた。急な出現は、完全一致のような不連続な指標で現れた。</dd>
+      <dt>支持と留保</dt><dd class="both"><b>留保する面:</b> 規模による能力の急な出現(Wei ら 2022)の多くは、評価の仕方による。<b>両立する読み方:</b> 規模が効くこと自体は否定していない。H16 で秩序変数を連続な量にし、有限サイズスケーリングで転移を判定する理由になる。</dd>
+    </dl>
+  </article>
+
+  <article class="paper rec">
+    <p class="ptitle">Birds have primate-like numbers of neurons in the forebrain</p>
+    <p class="pbib">S. Olkowicz ら ・ PNAS 113(26), 2016 ・ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4932926">PMC</a></p>
+    <dl class="pd">
+      <dt>内容</dt><dd>オウムや鳴禽の脳は、同じ重さの霊長類の脳の約 2 倍のニューロンを持つ。カラスやオウムの前脳のニューロン数は、ずっと大きな脳を持つ霊長類と同等以上になる。</dd>
+      <dt>本研究との関係</dt><dd class="rel">効くのは脳の大きさではなく、ニューロンの数(容量)と詰め方かもしれない。総容量と粒度の比という H16 の見方と合う。</dd>
+    </dl>
+  </article>
+
+  <p class="note">規模を支持する側には、LLM のスケーリング則(Kaplan ら 2020、Hoffmann ら 2022)と、規模による能力の出現(Wei ら 2022)があります。留保する側には、2 層のモデルでも現れる induction head(Olsson ら 2022)や、小さな Transformer の grokking とその回路(Power ら 2022、Nanda ら 2023)があり、抽象化の一段目には大きな規模が要らないことを示します。臨界の規模が効くのは、二段目以上の再帰的な階層だけかもしれません(これらの書誌は検索し直していません)。Phase 1 でも、状態 16 次元のブロックは分業せず、2 次元では解き切れず、4〜8 次元で分業が現れました。規模の効き方が粒度との比で決まる、という H16 の根拠です。</p>
+
+  <h3 class="hyp">H17 サンクチュアリ仮説</h3>
+
+  <article class="paper rec">
+    <p class="ptitle"><span class="star">★</span> Situating the default-mode network along a principal gradient of macroscale cortical organization</p>
+    <p class="pbib">D. S. Margulies ら ・ PNAS 113(44), 2016 ・ <a href="https://doi.org/10.1073/pnas.1608282113">DOI</a></p>
+    <dl class="pd">
+      <dt>内容</dt><dd>皮質の結合の主要な勾配は、一次感覚・運動野からデフォルトモードネットワークへ向かう。デフォルトモードネットワークは、一次感覚・運動の目印から皮質表面に沿って最も遠く、しかも等距離にある。勾配は、知覚と行動から、より抽象的な認知機能への広がりに対応する。</dd>
+      <dt>本研究との関係</dt><dd class="rel">抽象的な機能は、入出力の境界から最も遠い場所にある。L1 は境界側、上位は内部側という H17 の予測と合う。</dd>
+    </dl>
+  </article>
+
+  <article class="paper rec">
+    <p class="ptitle">A hierarchy of intrinsic timescales across primate cortex</p>
+    <p class="pbib">J. D. Murray, A. Bernacchia ら ・ Nature Neuroscience 17(12), 2014 ・ <a href="https://doi.org/10.1038/nn.3862">DOI</a></p>
+    <dl class="pd">
+      <dt>内容</dt><dd>6 つのデータセットで、自発的な発火の揺らぎが消える速さ(固有の時間スケール)は、感覚野から前頭前野へ向かって長くなる。その順序は、長距離の投射で決まる解剖学的な階層と合う。</dd>
+      <dt>本研究との関係</dt><dd class="rel">入出力から遠い領域ほど活動が長く保たれる。サンクチュアリの「定常」に当たる性質の、脳での証拠。</dd>
+    </dl>
+  </article>
+
+  <article class="paper rec">
+    <p class="ptitle">The Remarkable Robustness of LLMs: Stages of Inference?</p>
+    <p class="pbib">V. Lad, J. H. Lee, W. Gurnee, M. Tegmark ・ arXiv 2024(NeurIPS 2025)・ <a href="https://arxiv.org/abs/2406.19384">arXiv</a></p>
+    <dl class="pd">
+      <dt>内容</dt><dd>学習済みの LLM から層を抜いたり入れ替えたりしても、追加の学習なしで予測精度の 72〜95% が保たれる。最初と最後の層への介入は性能を大きく下げるが、中間の層を抜くことには非常に頑健。</dd>
+      <dt>本研究との関係</dt><dd class="rel">LLM でも、入出力に接する層(境界)は壊れやすく、中間(内部)は頑健。著者は段階の区分を仮説として提示している。</dd>
+    </dl>
+  </article>
+
+  <article class="paper rec">
+    <p class="ptitle">Rare region effects at classical, quantum and non-equilibrium phase transitions</p>
+    <p class="pbib">T. Vojta ・ J. Phys. A 39, R143, 2006 ・ <a href="https://arxiv.org/abs/cond-mat/0602312">arXiv</a></p>
+    <dl class="pd">
+      <dt>内容</dt><dd>不規則さのある系では、局所的に秩序だった「まれな領域」が、相転移の近くでグリフィス特異性などの効果を生む。</dd>
+      <dt>本研究との関係</dt><dd class="rel">サンクチュアリは、グリフィス相を生む「まれな領域」に当たると読める。H15・H16 とつなぐ物理的な枠組み。</dd>
+    </dl>
+  </article>
+
+  <p class="note">内部の核の候補となる構造として、脳の rich club(互いに密につながった中心のハブ群、van den Heuvel &amp; Sporns 2011)があります(書誌は検索し直していません)。<b>留保:</b> 構造の材料は境界(入力の統計)から来るので、核ができるのが内部でも、何を結晶させるかは境界が決めます。内部が孤立しすぎると学習信号も活動も届かないので、H17 は境界と内部の結合の強さに最適な範囲があると予測します。なお Phase 1 の基盤は、すべてのブロックが入力と出力に接する設計で、内部がありません。</p>
 
   <div class="box">
     <h3 style="margin-top:0">まとめ: 近い研究と、この構想の位置</h3>
@@ -782,7 +848,8 @@ code{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:.9em;
       <li><b>最も近い研究</b>は、自己参照の重み行列(Irie ら 2022)、VSML(Kirsch &amp; Schmidhuber 2021)、バースト依存の可塑性(Payeur ら 2021)、神経修飾による機能的な回路の組み立て(Marder 2012)、階層構造と臨界(Moretti &amp; Muñoz 2013)です。</li>
       <li>個々の要素(上位が下位に学習信号を返す、ネットワークが自分を書き換える、構造が可塑的、階層構造が臨界を広げる)には、どれも先行研究があります。ただし、教師役や制御役は、どの研究でも<b>設計で別に置かれて</b>います。</li>
       <li><b>見つからなかったのは、これらを一つの均質な基盤でつなぐ研究</b>です。均質なユニットが同じ形の書き込みの仕組みだけを持ち、その中から管理と教師の役割を持つ上位が再帰的に現れるか。その段数が臨界とフラクタルな構造に支えられているか。ここが、この構想で新しく問える点です。</li>
-      <li><b>留保を求める結果</b>は二つあり、どちらも仮説を否定するものではありません。H9 では、局所的な学習でも表現は育ちます(ただし育つのは表現で、管理の関係ではない)。H15 では、臨界の特徴を出す雑音が学習の成績を下げた例があります(ただし一つの条件での結果)。</li>
+      <li><b>留保を求める結果</b>は二つあり、どちらも仮説を否定するものではありません。H9 では、局所的な学習でも表現は育ちます(ただし育つのは表現で、管理の関係ではない)。H15 では、臨界の特徴を出す雑音が学習の成績を下げた例があります(ただし一つの条件での結果)。H16 では、規模による急な出現の多くが評価の仕方によるという指摘と、小さなモデルでも抽象的な回路が現れる例があります(ただし規模が効くこと自体や、二段目以上の階層については否定していない)。</li>
+      <li><b>H16・H17 で加わった見方</b>: 階層は、ある臨界の規模を超えたときに相転移として現れ、その核は入出力の境界から離れた、臨界のまま定常な内部(サンクチュアリ)にできる。脳では、抽象的な機能と長い時間スケールが入出力から最も遠い領域にあり(Margulies ら 2016、Murray ら 2014)、LLM では中間の層が頑健です(Lad ら 2024)。</li>
     </ul>
   </div>
 </section>
