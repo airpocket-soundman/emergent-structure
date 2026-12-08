@@ -107,6 +107,7 @@ code{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:.9em;
   <a href="#gate">学習可能なゲート</a>
   <a href="#implications">次の実験への示唆</a>
   <a href="#recursive">再帰的な階層(H9〜H17)</a>
+  <a href="#plan">今後の計画</a>
 </div></nav>
 
 <main class="wrap">
@@ -523,6 +524,9 @@ code{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:.9em;
       <li><b>その利点。</b> 物理的な接続を極端に増やさずに済む。階層がフラクタルなら、多層を低コストに作れる。活動には自己組織化臨界の特徴が含まれる。</li>
       <li><b>規模。</b> LLM は抽象的なことを学習し、上位のレイヤーが創発しているように見える。スケーリングが必要な可能性があり、必要なのは充分な容量を持つ臨界のスケールなのかもしれない。</li>
       <li><b>サンクチュアリ仮説。</b> 境界の効果のようなものがあり、境界から離れたところに臨界の定常エリアがあるのかもしれない。そこでは構造(結晶)の散逸が起きにくく、構造化のコアとなる。</li>
+      <li><b>自己組織化の実験。</b> 疑似的な脳細胞を作り、刺激を与えて、脳が活動を始めるかを見るような実験である。培養した神経細胞が刺激と反応だけで学んだ例(DishBrain)は自己組織化臨界に達していたと考えられ、これを意識して環境を整えるべき。</li>
+      <li><b>つなぐ性質と切る性質。</b> ニューロンはネットワークをつなぎたがる性質と、切る性質を持っているはず。L1 であれば単純で、それだけでネットワークが構造化される。</li>
+      <li><b>接続のヒステリシス。</b> 接続と切断は重みに似ていて、一定の刺激でつなごうとし、つながると維持する慣性が働き、場合によって切れる。接続はヒステリシスループであるべき。</li>
     </ul>
   </div>
 
@@ -841,6 +845,71 @@ code{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:.9em;
   </article>
 
   <p class="note">内部の核の候補となる構造として、脳の rich club(互いに密につながった中心のハブ群、van den Heuvel &amp; Sporns 2011)があります(書誌は検索し直していません)。<b>留保:</b> 構造の材料は境界(入力の統計)から来るので、核ができるのが内部でも、何を結晶させるかは境界が決めます。内部が孤立しすぎると学習信号も活動も届かないので、H17 は境界と内部の結合の強さに最適な範囲があると予測します。なお Phase 1 の基盤は、すべてのブロックが入力と出力に接する設計で、内部がありません。</p>
+
+  <h3 class="hyp">環境と、内在的な接続の規則</h3>
+  <p class="sec-intro">課題を与える前に、つなぐ・切る性質だけで構造化と臨界が起きるか。接続はヒステリシスを持つべきか。環境はどう整えるか。この3点の根拠です。</p>
+
+  <article class="paper rec">
+    <p class="ptitle"><span class="star">★</span> In vitro neurons learn and exhibit sentience when embodied in a simulated game-world(DishBrain)</p>
+    <p class="pbib">B. J. Kagan ら ・ Neuron 110(23), 2022 ・ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9747182">PMC</a></p>
+    <dl class="pd">
+      <dt>内容</dt><dd>培養した神経細胞を電極につなぎ、Pong の世界に組み込んだ。正解は教えず、成功には予測できる刺激、失敗には予測できない雑音の刺激を返した。数分で学習が見られた。自由エネルギー原理(能動的推論)で解釈している。</dd>
+      <dt>支持と留保</dt><dd class="both"><b>本研究との関係:</b> 誤差逆伝播を使わずに結果を全体へ届けるフィードバックの実例で、H9 の E2E の具体的な形になる。<b>留保:</b> 著者に Cortical Labs の社員・株主が含まれる。題名の「sentience」は著者の解釈で、独立した追試は見つからなかった。</dd>
+    </dl>
+  </article>
+
+  <article class="paper rec">
+    <p class="ptitle"><span class="star">★</span> Critical dynamics arise during structured information presentation within embodied in vitro neuronal networks</p>
+    <p class="pbib">F. Habibollahi, B. J. Kagan, A. N. Burkitt, C. French ・ Nature Communications 14, 2023 ・ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10469171">PMC</a></p>
+    <dl class="pd">
+      <dt>内容</dt><dd>DishBrain の培養は、課題に関係する構造を持った入力を受けると、臨界に近い状態へ組み変わった。成績が良いほど臨界に近い。ただし臨界だけでは学習は起きず、行動の結果を返すフィードバックのループが必要だった。</dd>
+      <dt>本研究との関係</dt><dd class="rel">臨界は必要条件であって十分条件ではない、という H15 の位置づけと合う。環境の要件(構造のある入力、閉じたループ、休止・ランダム・課題中の比較)の根拠。</dd>
+    </dl>
+  </article>
+
+  <article class="paper rec">
+    <p class="ptitle"><span class="star">★</span> Self-Organized Criticality in Developing Neuronal Networks</p>
+    <p class="pbib">C. Tetzlaff, S. Okujeni, U. Egert, F. Wörgötter, M. Butz ・ PLoS Comput. Biol. 6(12), 2010 ・ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2996321">PMC</a></p>
+    <dl class="pd">
+      <dt>内容</dt><dd>培養した神経細胞 20 例を 13〜95 日間記録した。ネットワークは過臨界(約 20 日)、亜臨界(約 36 日)を経て、安定した臨界(約 58 日)に落ち着いた。活動と接続の相互作用が、発達中のネットワークを臨界へ導いた。</dd>
+      <dt>本研究との関係</dt><dd class="rel">課題がなくても、つなぐ・切る性質だけで構造化と臨界が起きる実例。計画のステップ B(課題なしの自己組織化)の根拠。Kossio ら(PRL 2018、<a href="https://arxiv.org/abs/1811.02861">arXiv</a>)も、局所的な情報だけで成長するモデルが臨界へ育つことを示した。</dd>
+    </dl>
+  </article>
+
+  <article class="paper rec">
+    <p class="ptitle">Cascade Models of Synaptically Stored Memories</p>
+    <p class="pbib">S. Fusi, P. J. Drew, L. F. Abbott ・ Neuron 45(4), 2005 ・ <a href="https://doi.org/10.1016/j.neuron.2005.02.001">DOI</a></p>
+    <dl class="pd">
+      <dt>内容</dt><dd>スイッチのように切り替わるシナプスには、覚えやすさと保ちやすさの板挟みがある。シナプスの内部に何段もの安定度(カスケード)を持たせると両立でき、忘却はべき乗則になる。</dd>
+      <dt>本研究との関係</dt><dd class="rel">接続のヒステリシスと、年齢とともに強まる慣性の根拠。双安定なシナプスのモデル(Graupner &amp; Brunel、PNAS 2012、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3309784">PMC</a>)も、二つの安定状態で多様な可塑性の実験を説明した。</dd>
+    </dl>
+  </article>
+
+  <article class="paper rec">
+    <p class="ptitle"><span class="star">★</span> Hysteresis and hierarchies: dynamics of disorder-driven first-order phase transformations</p>
+    <p class="pbib">J. P. Sethna, K. Dahmen ら ・ Physical Review Letters 70, 1993 ・ <a href="https://arxiv.org/abs/cond-mat/9210018">arXiv</a></p>
+    <dl class="pd">
+      <dt>内容</dt><dd>ヒステリシスを持つ要素がばらつきを持って相互作用する系では、ばらつきが臨界の値のときに、あらゆる大きさのなだれが起きる。ばらつきが小さいと一度に全体が切り替わり、大きいと小さななだれしか起きない。</dd>
+      <dt>本研究との関係</dt><dd class="rel">ヒステリシスそのものが臨界への道になる。接続の閾値のばらつきを、臨界を決める制御変数にする根拠。</dd>
+    </dl>
+  </article>
+
+  <h3 class="hyp" id="plan">今後の計画</h3>
+  <p class="sec-intro">まず課題なしで、内在的な規則だけで構造化と臨界が起きるかを確かめます。次に結果のフィードバックで選択を見て、そのあと上位の役割と規模に進みます。各ステップの計算量は、実装の段階で見積もってから始めます。</p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>ステップ</th><th>中身</th><th>主な仮説</th></tr></thead>
+    <tbody>
+      <tr><td class="hid">A. Phase 1 の延長</td><td>今の基盤のまま、2 段の切り替えを持つ課題で、各段の切り替え役のブロックと、境界からの深さを調べる(進行中)。</td><td>H17 の予備検討</td></tr>
+      <tr><td class="hid">B. 課題なしの自己組織化</td><td>疎な状態から始め、入出力を一部に限って内部を作る。活動は動き続け、接続はヒステリシスを持つ。規則は恒常性とヘブ則だけ。休止・ランダム・構造のある刺激の3条件で、臨界へ育つかを見る。</td><td>H11、H15、H17</td></tr>
+      <tr><td class="hid">C. 閉じたループ</td><td>Pong のような閉ループ環境で、BPTT(参照)、DishBrain 型、3因子則、局所の目的だけ、段階的、のフィードバックを比べる。</td><td>H9、H10</td></tr>
+      <tr><td class="hid">D. 書き込みと管理</td><td>各単位に書き込みの出口を持たせ、閉包を入れる。入れ子の課題を3段以上にし、階層の座標と管理の関係を介入で測る。</td><td>H10、H12〜H14</td></tr>
+      <tr><td class="hid">E. 規模の系列</td><td>単位の数を 16〜256 と振り、課題の深さと多様さも合わせて振る。有限サイズスケーリングで転移を調べる。</td><td>H16、H17</td></tr>
+      <tr><td class="hid">F. 遺伝と進化</td><td>規則の定数(設定値、閾値とばらつき、慣性)と書き込みの型を遺伝で与え、世代を通じて調整する。足場の有無を比べる。</td><td>H1、H5、H16</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">仕様の Phase 5(人工生命環境)と Phase 6(損傷と再編成)は F のあとに置きます。詳しい終わりの目安は <a href="https://github.com/airpocket-soundman/emergent-structure/blob/main/experiments/recursive_emergence/hypotheses.md">hypotheses.md</a> にあります。</p>
 
   <div class="box">
     <h3 style="margin-top:0">まとめ: 近い研究と、この構想の位置</h3>
