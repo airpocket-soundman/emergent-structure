@@ -10,11 +10,13 @@
   --bg:#fbfaf7; --fg:#1f2328; --muted:#5d636b; --line:#e3e0d8; --card:#ffffff;
   --accent:#2a6f97; --accent-soft:#e6f0f6; --tag:#f1eee6;
   --c-evo:#b5651d; --c-space:#2a6f97; --c-meas:#6a4c93; --c-emerge:#2e7d4f; --c-route:#a23b5a; --c-shared:#7a6a1f; --c-gate:#4a5560;
+  --c-rec:#1f7a7a;
 }
 @media (prefers-color-scheme: dark){
   :root{ --bg:#16181b; --fg:#e6e6e3; --muted:#a2a7ad; --line:#2c3036; --card:#1d2024;
     --accent:#7fb6d8; --accent-soft:#1e2b34; --tag:#262a2f;
-    --c-evo:#e0a06a; --c-space:#7fb6d8; --c-meas:#b69ad9; --c-emerge:#7cc79b; --c-route:#e08aa4; --c-shared:#d4c56f; --c-gate:#a9b3bd; }
+    --c-evo:#e0a06a; --c-space:#7fb6d8; --c-meas:#b69ad9; --c-emerge:#7cc79b; --c-route:#e08aa4; --c-shared:#d4c56f; --c-gate:#a9b3bd;
+    --c-rec:#6cc9c4; }
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -61,6 +63,10 @@ article.paper.evo{border-left-color:var(--c-evo)} article.paper.space{border-lef
 article.paper.meas{border-left-color:var(--c-meas)} article.paper.emerge{border-left-color:var(--c-emerge)}
 article.paper.route{border-left-color:var(--c-route)} article.paper.shared{border-left-color:var(--c-shared)}
 article.paper.gate{border-left-color:var(--c-gate)}
+.rec{color:var(--c-rec)} article.paper.rec{border-left-color:var(--c-rec)}
+dd.both{border:1px dashed var(--line);border-radius:6px;padding:4px 10px}
+h3.hyp{border-bottom:1px solid var(--line);padding-bottom:4px}
+td.hid{white-space:nowrap;font-weight:700}
 article.paper{color:var(--fg)}
 .ptitle{font-size:16.5px;font-weight:700;line-height:1.5;margin:0}
 .pbib{font-size:13px;color:var(--muted);margin:4px 0 10px}
@@ -85,7 +91,7 @@ code{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:.9em;
     <div class="kicker">emergent-structure / 先行研究サーベイ</div>
     <h1>同じ形のブロックは、配線を学習すると役割を分けるか<br>― 先行事例リストと詳細</h1>
     <p class="lede">このプロジェクトでは、同じ形をした未分化のブロックを並べ、どこから入力を受け、どのブロックと話し、出力に使われるかをすべて学習で決めさせています。その結果、役割分化やモジュール構造が自然に現れるかを調べています。近い問いを扱った研究を7系統・30件に分けて整理し、このプロジェクトとの違いと、次の実験への示唆をまとめました。</p>
-    <div class="meta">作成: 2026年12月7日 ・ 書誌情報はウェブ検索で照合済み ・ 各研究の要約は論文の要旨と公開資料に基づく</div>
+    <div class="meta">作成: 2026年12月7日 ・ 更新: 2026年12月8日(<a href="#recursive">再帰的な階層の仮説 H9〜H15 と先行研究</a>を追加) ・ 書誌情報はウェブ検索で照合済み ・ 各研究の要約は論文の要旨と公開資料に基づく</div>
   </div>
 </header>
 
@@ -100,6 +106,7 @@ code{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:.9em;
   <a href="#shared">同一ユニット</a>
   <a href="#gate">学習可能なゲート</a>
   <a href="#implications">次の実験への示唆</a>
+  <a href="#recursive">再帰的な階層(H9〜H15)</a>
 </div></nav>
 
 <main class="wrap">
@@ -499,6 +506,285 @@ code{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:.9em;
     <p style="margin-bottom:0"><b>本研究の新しさの候補</b>: 「同じ形のブロック」「ブロック単位で学習する静的な配線(入力・ブロック間・出力・使用の4種類のゲート)」「配線コスト」「分化の定量評価」を1つのモデルで組み合わせ、どの条件で分化が起きるかを系統的に調べる点。最も近いのは RIM(構造)、BIMT と seRNN(配線コスト)、Béna &amp; Goodman(分化の条件)で、それぞれとの違いを明示するとよいでしょう。</p>
   </div>
   <p class="note">★ は本研究に特に近い、または最初に読むべき研究を示します。</p>
+</section>
+
+<section id="recursive">
+  <h2>次の構想: 再帰的な階層の創発 ― 仮説 H9〜H15 と先行研究</h2>
+  <p class="sec-intro">2026年12月8日の議論で、次期構想「進化的足場形成による連続的・再帰的階層創発」(Phase 1 は <code>experiments/recursive_emergence/</code>)に、7つの仮説を加えました。この節では、その仮説と、仮説ごとの先行研究をまとめます。詳しい測り方と設計への含意は、リポジトリの <a href="https://github.com/airpocket-soundman/emergent-structure/blob/main/experiments/recursive_emergence/hypotheses.md">hypotheses.md</a> にあります。</p>
+
+  <div class="box">
+    <h3 style="margin-top:0">出発点となる見方(ユーザー)</h3>
+    <ul class="plain">
+      <li><b>L1 と L2 の違い。</b> L1 の入力と出力は、実際の入力と出力。L2 は、複数の L1 の関係を様々な形でネットワーク化して捉える能力を持つ。</li>
+      <li><b>再帰と管理。</b> この高次構造は再帰的に発生できる。L2 は L1 の管理者であると同時に、全体として E2E で学習される上位から管理される側でもある。</li>
+      <li><b>E2E は必要条件。</b> 脳ではフラットなネットワークがウェットな学習の仕組みで高次機能を獲得していて、そこでは E2E の学習が成り立っている。</li>
+      <li><b>学習信号の回路。</b> L2 は、各 L1 に学習時の正しいフィードバックを与える回路を持つ。</li>
+      <li><b>構造の可塑性と、接続の定義。</b> L1 は重みだけでなく構造も可塑的。接続の定義は各ニューロンが持つか、高次の役割を持つネットワークが、均質な物理層の上にホログラフィック的に(物理的に分けず、刺激に応じて必要な部分だけが働く形で)書き込む。</li>
+      <li><b>その利点。</b> 物理的な接続を極端に増やさずに済む。階層がフラクタルなら、多層を低コストに作れる。活動には自己組織化臨界の特徴が含まれる。</li>
+    </ul>
+  </div>
+
+  <h3>仮説の一覧</h3>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>仮説</th><th>内容</th><th>反証条件(実験での判定基準)</th></tr></thead>
+    <tbody>
+      <tr><td class="hid">H9 E2E の必要性</td><td>上位が下位を管理し教える関係は、結果に向けた学習信号が全体に届き、全体が同時に学習されるとき(E2E)にだけ現れる。E2E は誤差逆伝播に限らない。局所的な学習で<b>表現</b>が育つことは否定せず、<b>管理の関係</b>について主張する。局所の目的だけ・段階的・ウェット型・BPTT の4群で比べる。</td><td>局所の目的だけ、または段階的な学習でも、同等の管理の関係が現れる。</td></tr>
+      <tr><td class="hid">H10 学習信号の回路</td><td>上位の部分ネットワークが、下位ごとの学習信号を作るようになる。BPTT を正しい学習信号の参照とし、ウェット型で各ブロックが受け取る学習信号と本当の勾配との向きの一致度を測る。</td><td>一致度が上がらない、または特定のブロックに因果的に依存しない。</td></tr>
+      <tr><td class="hid">H11 構造の可塑性</td><td>生涯の中で構造が可逆的に変わり続けることが、下位の分化と、上位への役割の移行に必要。</td><td>一方通行の刈り込みでも、同じ頻度で分化と役割の移行が起きる。</td></tr>
+      <tr><td class="hid">H12 物理層と機能層</td><td>均質な物理層の上に、物理層自身の活動が機能的な接続を書き込む。書き込みを担うようになった部分が上位になる。書き込みの経路も書き込みの対象(閉包)のときだけ、二段以上の階層が現れる。</td><td>書き込みの出口が使われない、または閉包がなくても同じ段数の階層が現れる。</td></tr>
+      <tr><td class="hid">H13 接続の節約</td><td>機能層への書き込みがあれば、物理的な接続を増やさずに多くの機能を載せられる。</td><td>同じ接続数で、書き込みのない基盤と同じか少ない数の機能しか載らない。</td></tr>
+      <tr><td class="hid">H14 フラクタルな再帰</td><td>どの階層でも同じ抽象化のルールが働くことで、階層が自己相似に重なり、段を増やすコストが小さくなる。</td><td>自己相似が見られない、またはコストが段数にほぼ線形以上に増える。</td></tr>
+      <tr><td class="hid">H15 自己組織化臨界</td><td>活動は自己組織化臨界の特徴を持つ。臨界は、掛け算的な書き込みが何段もの再帰を通って伝わるための条件で、深い階層を学習できるための必要条件でもある。</td><td>臨界から外した条件でも同じ段数の階層ができる、または臨界の指標と段数に関係がない。</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">反証条件は、本研究の実験でどの結果が出たら仮説を否定するかの基準です。下の先行研究の評価とは別のものです。</p>
+
+  <h3>比較表: 構想の要素をどこまで共有しているか</h3>
+  <p class="sec-intro">構想の5つの要素について、主な先行研究が持っているかを示します。5つを一つの均質な基盤で組み合わせた研究は、今回の調査の範囲では見つかりませんでした。</p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>研究</th><th class="c">均質なユニット</th><th class="c">機能的な接続を自分で書き込む</th><th class="c">上位が学習信号を作る</th><th class="c">構造の可塑性</th><th class="c">臨界・階層構造</th></tr></thead>
+    <tbody>
+      <tr><td><b>本構想(仮説)</b></td><td class="c yes">●</td><td class="c yes">●(閉包)</td><td class="c yes">●(現れるか)</td><td class="c yes">●</td><td class="c yes">●</td></tr>
+      <tr><td>Irie ら 2022(自己参照の重み行列)</td><td class="c part">△(一枚の行列)</td><td class="c yes">●</td><td class="c part">△(メタ学習で暗に)</td><td class="c no">×</td><td class="c no">×</td></tr>
+      <tr><td>Kirsch &amp; Schmidhuber 2021(VSML)</td><td class="c yes">●</td><td class="c part">△(状態が重みの役)</td><td class="c yes">●(学習則を実装)</td><td class="c no">×</td><td class="c no">×</td></tr>
+      <tr><td>Payeur ら 2021(バースト依存の可塑性)</td><td class="c part">△</td><td class="c no">×</td><td class="c yes">●</td><td class="c no">×</td><td class="c no">×</td></tr>
+      <tr><td>Beaulieu ら 2020(ANML)</td><td class="c no">×</td><td class="c part">△(ゲート)</td><td class="c yes">●(可塑性を制御)</td><td class="c no">×</td><td class="c no">×</td></tr>
+      <tr><td>Jaderberg ら 2017(合成勾配)</td><td class="c no">×</td><td class="c no">×</td><td class="c yes">●(設計で置く)</td><td class="c no">×</td><td class="c no">×</td></tr>
+      <tr><td>Vezhnevets ら 2017(FeUdal Networks)</td><td class="c no">×</td><td class="c no">×</td><td class="c yes">●(目標と内的報酬)</td><td class="c no">×</td><td class="c no">×</td></tr>
+      <tr><td>Butz &amp; van Ooyen(構造可塑性モデル)</td><td class="c yes">●(同じ規則)</td><td class="c no">×</td><td class="c no">×</td><td class="c yes">●</td><td class="c no">×</td></tr>
+      <tr><td>Kappel ら 2018(動的なコネクトーム)</td><td class="c part">△</td><td class="c no">×</td><td class="c part">△(報酬)</td><td class="c yes">●</td><td class="c no">×</td></tr>
+      <tr><td>Marder 2012(神経修飾、脳)</td><td class="c no">—</td><td class="c yes">●(機能的な回路を組み立てる)</td><td class="c part">△</td><td class="c no">×</td><td class="c no">×</td></tr>
+      <tr><td>Cheung ら 2019(モデルの重ね合わせ)</td><td class="c no">×</td><td class="c part">△(文脈で重みを回す)</td><td class="c no">×</td><td class="c no">×</td><td class="c no">×</td></tr>
+      <tr><td>Del Papa ら 2017(SORN)</td><td class="c part">△(同じ規則)</td><td class="c no">×</td><td class="c no">×</td><td class="c yes">●</td><td class="c yes">●</td></tr>
+      <tr><td>Moretti &amp; Muñoz 2013(グリフィス相)</td><td class="c no">×</td><td class="c no">×</td><td class="c no">×</td><td class="c no">×</td><td class="c yes">●</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">●=中心的に扱う、△=部分的・別の形で扱う、×=扱わない、—=当てはまらない。判定は本ページ作成者による大まかな整理です。</p>
+
+  <h3 class="hyp">H9 E2E の必要性 ― 支持と留保の両面がある</h3>
+
+  <article class="paper rec">
+    <p class="ptitle">Putting An End to End-to-End: Gradient-Isolated Learning of Representations(Greedy InfoMax)</p>
+    <p class="pbib">S. Löwe, P. O'Connor, B. Veeling ・ NeurIPS 2019 ・ <a href="https://arxiv.org/abs/1905.11786">arXiv</a></p>
+    <dl class="pd">
+      <dt>内容</dt><dd>ネットワークを勾配の流れない部分に分け、各部分を局所的な自己教師の目的で学習させても、上の部分ほど良い表現が育つ。</dd>
+      <dt>支持と留保</dt><dd class="both"><b>留保する見方:</b> 局所的な学習でも、層を重ねた表現は育つ。<b>両立する読み方:</b> 育つのは表現で、管理の関係ではない。各部分の目的は人が与えていて、結果に向けた信号の代わりを務めているとも読める。</dd>
+    </dl>
+  </article>
+
+  <article class="paper rec">
+    <p class="ptitle">Training Neural Networks with Local Error Signals</p>
+    <p class="pbib">A. Nøkland, L. H. Eidnes ・ ICML 2019 ・ <a href="https://proceedings.mlr.press/v97/nokland19a.html">PMLR</a></p>
+    <dl class="pd">
+      <dt>内容</dt><dd>各層に小さな補助ネットワークを付けて局所的な誤差を作ると、層ごとの学習で、全体の誤差逆伝播に近い結果が出る。</dd>
+      <dt>支持と留保</dt><dd class="both"><b>留保する見方:</b> 上と同じ。<b>両立する読み方:</b> 補助ネットワークは各層に学習信号を返す教師を人が設計して付けたもので、H10 が問う「教師役が中から現れるか」の設計済みの版と読める。局所の学習も、正解ラベル(結果)を各層で使っている。</dd>
+    </dl>
+  </article>
+
+  <article class="paper rec">
+    <p class="ptitle"><span class="star">★</span> FeUdal Networks for Hierarchical Reinforcement Learning</p>
+    <p class="pbib">A. S. Vezhnevets ら ・ ICML 2017 ・ <a href="https://proceedings.mlr.press/v70/vezhnevets17a.html">PMLR</a>(元は Dayan &amp; Hinton 1993 の feudal RL)</p>
+    <dl class="pd">
+      <dt>内容</dt><dd>上位(Manager)が下位(Worker)に目標を渡し、下位は目標に従うことへの内的な報酬で学ぶ。両者の間に勾配は流れず、上位は環境の報酬だけで学ぶ。</dd>
+      <dt>本研究との関係</dt><dd class="rel">「管理者」の工学での実例。勾配がなくても、結果が全体の学習に届けば階層は働く。H9 の E2E を「誤差逆伝播」ではなく「結果に向けた信号が全体に届くこと」と定義した根拠。</dd>
+    </dl>
+  </article>
+
+  <h3 class="hyp">H10 学習信号の回路</h3>
+
+  <article class="paper rec">
+    <p class="ptitle"><span class="star">★</span> Burst-dependent synaptic plasticity can coordinate learning in hierarchical circuits</p>
+    <p class="pbib">A. Payeur, J. Guerguiev, F. Zenke, B. A. Richards, R. Naud ・ Nature Neuroscience 2021 ・ <a href="https://www.nature.com/articles/s41593-021-00970-x">論文</a></p>
+    <dl class="pd">
+      <dt>内容</dt><dd>バースト発火に依存する可塑性と樹状突起の性質があれば、上位の錐体細胞が下位の接続の可塑性を方向づけられる。既知の性質だけで、階層回路での貢献度の割り振りに足りる。</dd>
+      <dt>本研究との関係</dt><dd class="rel">脳での最も直接の裏付け。上位が下位の学習を管理する仕組みが、局所的な性質だけで作れる。</dd>
+    </dl>
+  </article>
+
+  <article class="paper rec">
+    <p class="ptitle">Decoupled Neural Interfaces using Synthetic Gradients</p>
+    <p class="pbib">M. Jaderberg ら ・ ICML 2017 ・ <a href="https://proceedings.mlr.press/v70/jaderberg17a.html">PMLR</a></p>
+    <dl class="pd">
+      <dt>内容</dt><dd>下位のモジュールが受け取るべき勾配を、別のモデルが予測して返す(合成勾配)。CIFAR-10 で全層を切り離しても、誤差逆伝播と同じ精度に届いた。</dd>
+      <dt>本研究との関係</dt><dd class="rel">「上位が下位に学習信号を返す」の工学での原型。勾配を予測するモデルは設計で別に置いている。</dd>
+    </dl>
+  </article>
+
+  <article class="paper rec">
+    <p class="ptitle">Backpropamine: training self-modifying neural networks with differentiable neuromodulated plasticity</p>
+    <p class="pbib">T. Miconi, A. Rawal, J. Clune, K. O. Stanley ・ ICLR 2019 ・ <a href="https://arxiv.org/abs/2002.10585">arXiv</a></p>
+    <dl class="pd">
+      <dt>内容</dt><dd>ネットワーク自身が出力する信号で、可塑性の強さ(神経修飾)を調節する。勾配で学習できる形にした。</dd>
+      <dt>本研究との関係</dt><dd class="rel">ネットワークが自分の学習を管理する実装例。調節の信号を出すニューロンは設計で決めている。</dd>
+    </dl>
+  </article>
+
+  <article class="paper rec">
+    <p class="ptitle">Learning to Continually Learn(ANML)</p>
+    <p class="pbib">S. Beaulieu, L. Frati, T. Miconi, J. Lehman, K. O. Stanley, J. Clune, N. Cheney ・ ECAI 2020 ・ <a href="https://arxiv.org/abs/2002.09571">arXiv</a></p>
+    <dl class="pd">
+      <dt>内容</dt><dd>神経修飾のネットワークが、予測のネットワークの順方向の計算と可塑性の両方をゲートする。メタ学習で作り、600 クラスを順に学べた。</dd>
+      <dt>本研究との関係</dt><dd class="rel">活動と学習の両方を管理する上位の例。上位と下位は別のネットワークとして設計されている。</dd>
+    </dl>
+  </article>
+
+  <p class="note">学習信号の基準として、フィードバック・アラインメント(Lillicrap ら 2016)、学習されるフィードバック重み(Akrout ら 2019)、e-prop(Bellec ら 2020)も挙げています(この調査では書誌を検索し直していません)。</p>
+
+  <h3 class="hyp">H11 構造の可塑性</h3>
+
+  <article class="paper rec">
+    <p class="ptitle"><span class="star">★</span> Butz と van Ooyen の構造可塑性モデル(2009 年頃から)</p>
+    <p class="pbib">M. Butz, A. van Ooyen ら ・ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5236059">総説(Frontiers in Neuroanatomy 2016)</a></p>
+    <dl class="pd">
+      <dt>内容</dt><dd>各ニューロンが軸索側と樹状突起側の「要素」を持ち、二つが出会うとシナプスができる。活動が設定値より低ければ要素を増やし、高ければ減らす。損傷後の皮質の再編を説明した。</dd>
+      <dt>本研究との関係</dt><dd class="rel">接続の定義を各ニューロンが持つ形の、計算論的神経科学での実例。H12 の物理層の設計にそのまま使える。</dd>
+    </dl>
+  </article>
+
+  <article class="paper rec">
+    <p class="ptitle">A dynamic connectome supports the emergence of stable computational function of neural circuits through reward-based learning</p>
+    <p class="pbib">D. Kappel, R. Legenstein, S. Habenschuss, M. Hsieh, W. Maass ・ eNeuro 2018 ・ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5913731">PMC</a></p>
+    <dl class="pd">
+      <dt>内容</dt><dd>報酬で調節されるシナプスの生成と消去を、ネットワーク構成の標本抽出として定式化した。接続が入れ替わり続けても、計算の機能は安定する。</dd>
+      <dt>本研究との関係</dt><dd class="rel">評価による構造の書き換えの理論。安定性と可塑性の両立の前例。</dd>
+    </dl>
+  </article>
+
+  <article class="paper rec">
+    <p class="ptitle">Towards Self-Assembling Artificial Neural Networks through Neural Developmental Programs</p>
+    <p class="pbib">E. Najarro, S. Sudhakaran, S. Risi ・ ALIFE 2023 ・ <a href="https://arxiv.org/abs/2307.08197">arXiv</a></p>
+    <dl class="pd">
+      <dt>内容</dt><dd>局所的な通信だけを使う別のネットワークが、ネットワークの成長を導く。</dd>
+      <dt>本研究との関係</dt><dd class="rel">構造を育てる側も学習で作る例。育てる側は別のネットワークとして置かれている。</dd>
+    </dl>
+  </article>
+
+  <p class="note">工学での実装の候補として、接続を切ることと生やすことを繰り返す DEEP R(Bellec ら 2018)、SET(Mocanu ら 2018)、RigL(Evci ら 2020)があります。いずれも全体の制御で書き換えていて、各ユニットが自分の接続を決める形ではありません。</p>
+
+  <h3 class="hyp">H12 物理層と機能層、H13 接続の節約</h3>
+
+  <article class="paper rec">
+    <p class="ptitle"><span class="star">★</span> Neuromodulation of neuronal circuits: back to the future</p>
+    <p class="pbib">E. Marder ・ Neuron 76(1), 2012 ・ <a href="https://pubmed.ncbi.nlm.nih.gov/23040802/">PubMed</a></p>
+    <dl class="pd">
+      <dt>内容</dt><dd>解剖学的な接続(コネクトーム)は最小限の構造を与えるだけで、神経修飾の環境が、行動を生む機能的な回路を組み立てて決める。</dd>
+      <dt>本研究との関係</dt><dd class="rel">物理層と機能層の二層の、脳での直接の裏付け。同じ配線の上で状況に応じて別の回路が働く、というホログラフィックの意味の実例。</dd>
+    </dl>
+  </article>
+
+  <article class="paper rec">
+    <p class="ptitle"><span class="star">★</span> A Modern Self-Referential Weight Matrix That Learns to Modify Itself</p>
+    <p class="pbib">K. Irie, I. Schlag, R. Csordás, J. Schmidhuber ・ ICML 2022 ・ <a href="https://proceedings.mlr.press/v162/irie22b.html">PMLR</a></p>
+    <dl class="pd">
+      <dt>内容</dt><dd>重み行列が、外積の書き込みで自分自身を書き換え続ける。原理的には、学習の学習、その学習、と再帰的な自己改善ができる。</dd>
+      <dt>本研究との関係</dt><dd class="rel">H12 の閉包(書き込みの経路も書き込みの対象)に最も近い工学の研究。一枚の行列で、階層が現れるかや誰が書いているかは調べていない。</dd>
+    </dl>
+  </article>
+
+  <article class="paper rec">
+    <p class="ptitle">Meta Learning Backpropagation And Improving It(VSML)</p>
+    <p class="pbib">L. Kirsch, J. Schmidhuber ・ NeurIPS 2021 ・ <a href="https://arxiv.org/abs/2012.14905">arXiv</a></p>
+    <dl class="pd">
+      <dt>内容</dt><dd>ネットワークの各重みを、同じ重みを共有する小さな LSTM に置き換える。順方向に動かすだけで誤差逆伝播を実装でき、誤差逆伝播と違う学習則も見つかった。</dd>
+      <dt>本研究との関係</dt><dd class="rel">均質なユニットが学習則そのものを担う例。「各ユニットが同じ形の定義を持つ」の工学での前例。</dd>
+    </dl>
+  </article>
+
+  <article class="paper rec">
+    <p class="ptitle">Superposition of many models into one</p>
+    <p class="pbib">B. Cheung, A. Terekhov, Y. Chen, P. Agrawal, B. Olshausen ・ NeurIPS 2019 ・ <a href="https://proceedings.neurips.cc/paper/2019/hash/4c7a167bb329bd92580a99ce422d6fa6-Abstract.html">論文</a></p>
+    <dl class="pd">
+      <dt>内容</dt><dd>文脈ごとの信号で重みをほぼ直交する部分空間に回し、一組のパラメーターに多くのモデルを重ねて保存する。互いの干渉は小さい。</dd>
+      <dt>本研究との関係</dt><dd class="rel">H13(接続の節約)の工学での直接の裏付け。重ねられる数を測る方法の前例。</dd>
+    </dl>
+  </article>
+
+  <p class="note">書き込みの仕組みの原型として fast weights(Schmidhuber 1992)、fast weight programmer としての線形 Transformer(Schlag ら 2021)、HyperNetworks(Ha ら 2017)があります。鍵と問い合わせで接続を決める形は RIM(Goyal ら 2021、上の比較表)、文脈依存のゲートは Masse ら(2018)が前例です。</p>
+
+  <h3 class="hyp">H14 フラクタルな再帰</h3>
+
+  <article class="paper rec">
+    <p class="ptitle"><span class="star">★</span> Efficient Physical Embedding of Topologically Complex Information Processing Networks in Brains and Computer Circuits</p>
+    <p class="pbib">D. S. Bassett ら ・ PLoS Comput. Biol. 2010 ・ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2858671">PMC</a></p>
+    <dl class="pd">
+      <dt>内容</dt><dd>ヒトの脳、線虫の神経系、高性能な計算機の回路は、どれも Rent の法則(ブロックの大きさと、外へ出る接続の数のべき乗則)に従う。階層的なモジュール構造を持ち、配線のコストを抑えつつ複雑さを得ている。</dd>
+      <dt>本研究との関係</dt><dd class="rel">H13・H14 の脳での裏付け。Rent 指数は、階層をまたいだ自己相似を測る指標の候補。</dd>
+    </dl>
+  </article>
+
+  <article class="paper rec">
+    <p class="ptitle">A small world of weak ties provides optimal global integration of self-similar modules in functional brain networks</p>
+    <p class="pbib">L. K. Gallos, H. A. Makse, M. Sigman ・ PNAS 109(8), 2012 ・ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3286928">PMC</a></p>
+    <dl class="pd">
+      <dt>内容</dt><dd>脳の機能的ネットワークで、強い接続が作るモジュールは自己相似(フラクタル)。弱い接続が加わって、全体が小さな世界になる。</dd>
+      <dt>本研究との関係</dt><dd class="rel">脳の機能的ネットワークにフラクタルなモジュールがある証拠。強い接続と弱い接続の二層は、物理層と機能層の二層とも対応づけられる。</dd>
+    </dl>
+  </article>
+
+  <p class="note">配線のコストが階層を生む条件としては、上の A 節の Mengistu ら(2016)が直接の前例です(コストがないと、課題が階層的でも階層は生まれなかった)。</p>
+
+  <h3 class="hyp">H15 自己組織化臨界 ― 支持と留保の両面がある</h3>
+
+  <article class="paper rec">
+    <p class="ptitle"><span class="star">★</span> Griffiths phases and the stretching of criticality in brain networks</p>
+    <p class="pbib">P. Moretti, M. A. Muñoz ・ Nature Communications 4, 2013 ・ <a href="https://arxiv.org/abs/1308.6661">arXiv</a></p>
+    <dl class="pd">
+      <dt>内容</dt><dd>脳ネットワークの不規則で階層的・モジュール的な構造は、臨界点を一点ではなく広い範囲(グリフィス相)に引き伸ばす。線虫とヒトのコネクトームでも確かめた。</dd>
+      <dt>本研究との関係</dt><dd class="rel">H14 と H15 をつなぐ直接の根拠。フラクタル・階層的な構造が、臨界に留まることを容易にする。</dd>
+    </dl>
+  </article>
+
+  <article class="paper rec">
+    <p class="ptitle">Optimal Hierarchical Modular Topologies for Producing Limited Sustained Activation of Neural Networks</p>
+    <p class="pbib">M. Kaiser, C. C. Hilgetag ・ Front. Neuroinform. 4, 2010 ・ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2876872">PMC</a></p>
+    <dl class="pd">
+      <dt>内容</dt><dd>階層的で多重のモジュールを持つネットワークは、活動が消えもせず飽和もしない状態を、ランダムなネットワークより保ちやすい。規模が大きいほど、階層の段数やモジュール数が多い構成が最適になった。</dd>
+      <dt>本研究との関係</dt><dd class="rel">規模と階層の段数の関係は、H14 の予測と合う。</dd>
+    </dl>
+  </article>
+
+  <article class="paper rec">
+    <p class="ptitle">Dynamical synapses causing self-organized criticality in neural networks</p>
+    <p class="pbib">A. Levina, J. M. Herrmann, T. Geisel ・ Nature Physics 3, 2007 ・ <a href="https://arxiv.org/abs/0712.1003">arXiv</a></p>
+    <dl class="pd">
+      <dt>内容</dt><dd>シナプスの抑圧(使うと一時的に弱まる性質)だけで、広い範囲のパラメーターで臨界のなだれが現れる。後の研究は、厳密には「準臨界」だと指摘している。</dd>
+      <dt>本研究との関係</dt><dd class="rel">臨界に自分で留まる仕組みの候補。</dd>
+    </dl>
+  </article>
+
+  <article class="paper rec">
+    <p class="ptitle">Criticality meets learning: Criticality signatures in a self-organizing recurrent neural network(SORN)</p>
+    <p class="pbib">B. Del Papa, V. Priesemann, J. Triesch ・ PLOS ONE 12(5), 2017 ・ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5446191">PMC</a></p>
+    <dl class="pd">
+      <dt>内容</dt><dd>構造可塑性を含む複数の可塑性を持つリカレントネットワークが、ランダムな入力の下で臨界の特徴を示す状態に自己組織化した。可塑性は臨界に達するのに必要だが、保つのには要らなかった。</dd>
+      <dt>支持と留保</dt><dd class="both"><b>支持する面:</b> 可塑性によって臨界の特徴を示す状態へ自己組織化した。<b>留保する面:</b> その特徴に必要な雑音が、単純な学習課題の成績を下げた。ただし雑音の量という一つの条件での結果で、著者も臨界を厳密には確かめていない。課題が単純で、深い階層を必要としないことも関係しうる。</dd>
+    </dl>
+  </article>
+
+  <article class="paper rec">
+    <p class="ptitle">Deep Information Propagation</p>
+    <p class="pbib">S. S. Schoenholz, J. Gilmer, S. Ganguli, J. Sohl-Dickstein ・ ICLR 2017 ・ <a href="https://arxiv.org/abs/1611.01232">arXiv</a></p>
+    <dl class="pd">
+      <dt>内容</dt><dd>ランダムに初期化したネットワークでは、秩序とカオスの境目に近いほど、信号と勾配が深くまで伝わり、深いネットワークを学習できる。秩序側は勾配の消失、カオス側は爆発に対応する。</dd>
+      <dt>本研究との関係</dt><dd class="rel">「臨界が深い再帰の学習の条件」の工学での根拠。</dd>
+    </dl>
+  </article>
+
+  <p class="note">測る指標(分岐比、なだれの分布)は、神経のなだれ(Beggs &amp; Plenz 2003)と、臨界での反応範囲の最大化(Kinouchi &amp; Copelli 2006)に基づきます。閉包の考え方は、Wilson &amp; Prescott(2022)<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8710877">Scaffolding layered control architectures through constraint closure</a> を拠り所にしています。</p>
+
+  <div class="box">
+    <h3 style="margin-top:0">まとめ: 近い研究と、この構想の位置</h3>
+    <ul class="plain">
+      <li><b>最も近い研究</b>は、自己参照の重み行列(Irie ら 2022)、VSML(Kirsch &amp; Schmidhuber 2021)、バースト依存の可塑性(Payeur ら 2021)、神経修飾による機能的な回路の組み立て(Marder 2012)、階層構造と臨界(Moretti &amp; Muñoz 2013)です。</li>
+      <li>個々の要素(上位が下位に学習信号を返す、ネットワークが自分を書き換える、構造が可塑的、階層構造が臨界を広げる)には、どれも先行研究があります。ただし、教師役や制御役は、どの研究でも<b>設計で別に置かれて</b>います。</li>
+      <li><b>見つからなかったのは、これらを一つの均質な基盤でつなぐ研究</b>です。均質なユニットが同じ形の書き込みの仕組みだけを持ち、その中から管理と教師の役割を持つ上位が再帰的に現れるか。その段数が臨界とフラクタルな構造に支えられているか。ここが、この構想で新しく問える点です。</li>
+      <li><b>留保を求める結果</b>は二つあり、どちらも仮説を否定するものではありません。H9 では、局所的な学習でも表現は育ちます(ただし育つのは表現で、管理の関係ではない)。H15 では、臨界の特徴を出す雑音が学習の成績を下げた例があります(ただし一つの条件での結果)。</li>
+    </ul>
+  </div>
 </section>
 
 </main>
