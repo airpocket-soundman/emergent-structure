@@ -1,0 +1,71 @@
+import numpy as np
+
+from experiments.self_organization import measures as M
+from experiments.self_organization.substrate import Config, Substrate
+
+
+def test_connections_have_hysteresis_and_inertia():
+    s = Substrate(Config(n=4, theta_on=0.5, width=0.3, spread=0.0, inertia=0.0, eta_home=0, eta_hebb=0))
+    s.c[:] = 0.4
+    s.plastic()
+    assert not s.A.any()  # below theta_on: nothing forms
+    s.c[:] = 0.6
+    s.plastic()
+    assert s.A.sum() == 12 and not s.A.diagonal().any()  # every pair but self-loops
+    s.c[:] = 0.3
+    s.plastic()
+    assert s.A.sum() == 12  # inside the loop: kept
+    s.c[:] = 0.1
+    s.plastic()
+    assert not s.A.any()  # below theta_on - width: broken
+    assert s.n_on.sum() == 12 and s.n_off.sum() == 12
+    # inertia: an old connection survives a drive that breaks a young one
+    old = Substrate(Config(n=3, spread=0.0, width=0.3, inertia=0.2, tau_age=10, eta_home=0, eta_hebb=0))
+    old.c[:] = 0.6
+    old.plastic()
+    old.age[old.A] = 1e6
+    old.c[:] = 0.15  # below 0.2 (young) but above 0.0 (old)
+    old.plastic()
+    assert old.A.sum() == 6
+
+
+def test_starts_empty_and_only_the_boundary_is_stimulated():
+    s = Substrate(Config(n=16, n_in=4, stim="random", h0=0.0, h_in=0.5))
+    assert not s.A.any()
+    ext = s.external(0)
+    assert (ext[:4] == 0.5).all() and (ext[4:] == 0).all()
+    st = Substrate(Config(n=16, n_in=4, n_groups=2, stim="structured", h0=0.0, h_in=0.5, group_steps=5, pause_steps=10))
+    assert (st.external(0)[:2] > 0).all() and (st.external(0)[2:] == 0).all()
+    assert (st.external(5)[2:4] > 0).all() and (st.external(12)[:2] == 0).all()
+    assert (st.external(10) == 0).all()  # the pause
+    # over a cycle each boundary unit gets the same mean drive as under random stimulation
+    assert np.isclose(np.mean([st.external(t)[:4].mean() for t in range(20)]), 0.5)
+
+
+def test_fixed_activity_fires_exactly_k_units():
+    s = Substrate(Config(n=100, rate_target=0.05, fixed_activity=True))
+    counts = s.run(50, record=True)
+    assert (counts == 5).all()
+
+
+def test_homeostasis_grows_a_silent_network():
+    s = Substrate(Config(n=64, n_in=8, seed=1))
+    s.run(30000)
+    assert s.A.sum() > 0 and 0.002 < s.r.mean() < 0.05
+
+
+def test_avalanches_and_measures():
+    sizes, durs = M.avalanches([0, 2, 3, 0, 0, 1, 0, 4])
+    assert sizes.tolist() == [5, 1] and durs.tolist() == [2, 1]  # the run at the end is dropped
+    rng = np.random.default_rng(0)
+    x = np.floor((1 - rng.random(20000)) ** (-1 / 0.5)).astype(int)  # P(x) ~ x^-1.5
+    assert abs(M.powerlaw_mle(x, xmin=5) - 1.5) < 0.1
+    A = np.zeros((4, 4), bool)
+    A[1, 0] = A[2, 1] = True  # 0 -> 1 -> 2, 3 unreachable
+    d = M.hops_from(A, np.array([True, False, False, False]))
+    assert d[:3].tolist() == [0, 1, 2] and np.isinf(d[3])
+    a = np.zeros(2000)
+    a[0] = 100
+    for t in range(1, 2000):
+        a[t] = 0.9 * a[t - 1] + 1
+    assert abs(M.branching_ratio(a) - 0.9) < 1e-6
