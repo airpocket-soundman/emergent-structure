@@ -15,6 +15,10 @@ no role and no target structure is given:
                and outgoing connections are driven to form, if more, to break (Butz & van Ooyen)
   Hebb         a connection j -> i is driven up when j fires just before i more often than chance
 
+hebb_mode = "diff" compares the order instead: j-then-i minus i-then-j co-activity (both over
+chance), a form close to spike-timing-dependent plasticity. Correlations that are the same in both
+orders (common drive) cancel; the order of the firing remains.
+
 Both act on a continuous drive c[i, j] of every possible connection, never on A directly. The
 connection itself has hysteresis: an absent connection forms when c > theta_on[i, j]; a present
 one is kept until c < theta_on[i, j] - width - inertia * (1 - exp(-age / tau_age)). width = 0
@@ -50,6 +54,8 @@ class Config:
     plastic_every: int = 10  # steps between updates of the connection drives
     eta_home: float = 2e-4  # per step
     eta_hebb: float = 1e-4  # per step
+    hebb_mode: str = "ratio"  # ratio: co-activity j-then-i over chance, minus 1 | diff: j-then-i minus i-then-j, over chance
+    hebb_scale: float = 1.0  # the Hebb term is divided by this before it is clipped to [-1, 1]
     theta_on: float = 0.5
     width: float = 0.3
     spread: float = 0.05
@@ -62,6 +68,17 @@ class Config:
 
     def to_dict(self):
         return asdict(self)
+
+
+def hebb_term(cfg, e_fwd, e_rev, chance):
+    """e_fwd: co-activity pre-then-post of each connection, e_rev: post-then-pre."""
+    if cfg.hebb_mode == "ratio":
+        h = e_fwd / (chance + 1e-12) - 1
+    elif cfg.hebb_mode == "diff":
+        h = (e_fwd - e_rev) / (chance + 1e-12)
+    else:
+        raise ValueError(f"unknown hebb_mode {cfg.hebb_mode!r}")
+    return np.clip(h / cfg.hebb_scale, -1, 1)
 
 
 class Substrate:
@@ -142,7 +159,7 @@ class Substrate:
         self.e = decay * self.e + (1 - decay) * self.co / k
         self.co[:] = 0
         grow = np.clip((cfg.rate_target - self.r) / cfg.rate_target, -1, 1)
-        hebb = np.clip(self.e / (np.outer(self.r, self.r) + 1e-12) - 1, -1, 1)
+        hebb = hebb_term(cfg, self.e, self.e.T, np.outer(self.r, self.r))
         self.c += k * (cfg.eta_home * (grow[:, None] + grow[None, :]) / 2 + cfg.eta_hebb * hebb)
         np.clip(self.c, -cfg.c_lim, cfg.c_lim, out=self.c)
         self.age[self.A] += k

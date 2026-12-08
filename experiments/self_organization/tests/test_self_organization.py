@@ -118,3 +118,25 @@ def test_local_branching_and_phase_locking():
     locked[:, 1] = rng.random(T) < 0.1
     chi = M.phase_locking(locked, 10)
     assert chi[0] > 50 and chi[1] < 3
+
+
+def test_hebb_diff_keeps_the_order_and_cancels_common_drive():
+    from experiments.self_organization.substrate import hebb_term
+
+    cfg = Config(hebb_mode="diff", hebb_scale=1.0)
+    chance = np.full((2, 2), 1e-4)
+    e = np.array([[0.0, 3e-4], [1e-4, 0.0]])  # e[i, j]: j then i; 1 -> 0 more often than 0 -> 1
+    h = hebb_term(cfg, e, e.T, chance)
+    assert h[0, 1] > 0 and h[1, 0] < 0 and np.isclose(h[0, 1], -h[1, 0])
+    sym = np.full((2, 2), 5e-4)  # the same co-activity in both orders: no drive
+    assert np.allclose(hebb_term(cfg, sym, sym.T, chance), 0)
+    assert np.all(hebb_term(Config(), sym, sym.T, chance) > 0)  # the ratio rule rewards it
+
+
+def test_spatial_hebb_diff_uses_the_reverse_pair():
+    from experiments.self_organization.spatial import SpatialConfig, SpatialSubstrate
+
+    sub = SpatialSubstrate(SpatialConfig(side=8, radius=2.5, hebb_mode="diff", seed=1))
+    assert (sub.post[sub.rev] == sub.pre).all() and (sub.pre[sub.rev] == sub.post).all()
+    sub.run(2000)
+    assert np.isfinite(sub.c).all()

@@ -15,7 +15,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from .substrate import Config, Substrate
+from .substrate import Config, Substrate, hebb_term
 
 
 @dataclass
@@ -55,6 +55,8 @@ class SpatialSubstrate(Substrate):
         self.rng = np.random.default_rng(cfg.seed)
         self.post, self.pre = allowed_pairs(cfg.side, cfg.radius)
         m = len(self.post)
+        key = self.post * cfg.n + self.pre  # sorted (allowed_pairs sorts by post, then pre)
+        self.rev = np.searchsorted(key, self.pre * cfg.n + self.post)  # the pair i -> j of every j -> i
         self.a = np.zeros(m, bool)  # starts with no connection at all
         self.c = np.full(m, cfg.c_init) + 0.01 * self.rng.standard_normal(m)
         self.theta_on = cfg.theta_on + cfg.spread * self.rng.standard_normal(m)
@@ -116,7 +118,7 @@ class SpatialSubstrate(Substrate):
         self.e = decay * self.e + (1 - decay) * self.co / k
         self.co[:] = 0
         grow = np.clip((cfg.rate_target - self.r) / cfg.rate_target, -1, 1)
-        hebb = np.clip(self.e / (self.r[self.post] * self.r[self.pre] + 1e-12) - 1, -1, 1)
+        hebb = hebb_term(cfg, self.e, self.e[self.rev], self.r[self.post] * self.r[self.pre])
         self.c += k * (cfg.eta_home * (grow[self.post] + grow[self.pre]) / 2 + cfg.eta_hebb * hebb)
         np.clip(self.c, -cfg.c_lim, cfg.c_lim, out=self.c)
         self.age[self.a] += k

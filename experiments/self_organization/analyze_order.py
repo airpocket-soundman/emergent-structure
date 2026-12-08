@@ -88,19 +88,24 @@ def conditions(root):
             c = m["config"]
             z = np.load(f)
             fw, bw = spatial_asym(z, c["side"], c["n_groups"])
-            runs.append((c, spatial_cross(z, c["side"], c["n_groups"]), fw, bw, m["by_column"]["locking"]))
+            key = set(zip(z["post"].tolist(), z["pre"].tolist()))
+            recip = np.mean([(j, i) in key for i, j in key]) if key else np.nan
+            runs.append((c, spatial_cross(z, c["side"], c["n_groups"]), fw, bw, m["by_column"]["locking"], recip, m))
         if runs:
             rows.append((d.name, runs))
     head = " | ".join(f"x={a}" if a == b else f"x={a}〜{b}" for a, b in RANGES)
-    lines = [f"| 条件 | 刺激 | 群の長さ | Hebb | 種 | 別の帯へ: {head} | 向き: {head} | 同期: {head} |",
-             "|---|---|---|---|---|" + "---|" * (3 * len(RANGES))]
+    lines = [f"| 条件 | 刺激 | 群の長さ | Hebb | 形 / 目盛り | 種 | 発火率 | σ̂ | つなぎ替え | 双方向 | 別の帯へ: {head} | 向き: {head} | 同期: {head} |",
+             "|---|---|---|---|---|---|---|---|---|---|" + "---|" * (3 * len(RANGES))]
     for name, runs in rows:
         c = runs[0][0]
         cross = [np.mean([r[1][a:b + 1].mean() for r in runs]) for a, b in RANGES]
         dirn = [ratio(sum(r[2][a:b + 1].sum() for r in runs), sum(r[3][a:b + 1].sum() for r in runs)) for a, b in RANGES]
         lock = [np.nanmean([np.nanmean([np.nan if r[4].get(str(x)) is None else r[4][str(x)] for x in range(a, b + 1)])
                             for r in runs]) for a, b in RANGES]
-        lines.append(f"| {name} | {c['stim']} | {c['group_steps']} | {c['eta_hebb']:g} | {len(runs)} | "
+        g = lambda k: np.nanmean([r[6][k] for r in runs])
+        lines.append(f"| {name} | {c['stim']} | {c['group_steps']} | {c['eta_hebb']:g} | {c.get('hebb_mode', 'ratio')} / "
+                     f"{c.get('hebb_scale', 1):g} | {len(runs)} | {g('rate'):.4f} | {g('sigma_hat'):.3f} "
+                     f"| {g('turnover_per_unit'):.3f} | {np.mean([r[5] for r in runs]):.3f} | "
                      + " | ".join(f"{v:.3f}" for v in cross) + " | " + " | ".join(f"{v:+.2f}" for v in dirn)
                      + " | " + " | ".join(f"{v:.2g}" for v in lock) + " |")
     return "\n".join(lines) + "\n"
