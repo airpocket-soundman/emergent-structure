@@ -85,6 +85,18 @@ class Substrate:
         self.boundary[: cfg.n_in] = True
         self.groups = np.array_split(np.arange(cfg.n_in), cfg.n_groups)
 
+    # ---- edge-level view shared with spatial.SpatialSubstrate -------------------
+    def edges(self):
+        """Flat views of every possible connection: drive, present, on-threshold, may exist."""
+        return self.c.ravel(), self.A.ravel(), self.theta_on.ravel(), ~self.eye.ravel()
+
+    def per_post(self, x):
+        """Sum a per-connection quantity over the incoming connections of each unit."""
+        return np.asarray(x).reshape(self.cfg.n, self.cfg.n).sum(1)
+
+    def pairs(self, idx):
+        return np.stack(np.unravel_index(idx, (self.cfg.n, self.cfg.n)), 1)
+
     # ---- outside world -------------------------------------------------------
     def external(self, t):
         cfg = self.cfg

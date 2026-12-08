@@ -72,19 +72,47 @@ def hops_from(A, start):
     return dist
 
 
+def _csr(spikes):
+    from scipy import sparse
+
+    return sparse.csr_matrix(spikes, dtype=np.float32) if not sparse.issparse(spikes) else spikes.astype(np.float32)
+
+
 def local_branching(spikes, A):
     """Per unit j: extra spikes among j's targets in the next step after j fires, beyond their
-    usual rate. spikes is (T, n) bool. A unit with no target gets 0."""
-    s = spikes.astype(np.float32)
-    rate = s.mean(0)
-    nxt = s[1:] @ A.T.astype(np.float32)  # nxt[t, j] = spikes at t+1 among the targets of j
-    fired = s[:-1]
-    n_fire = fired.sum(0)
-    after = (fired * nxt).sum(0) / np.maximum(n_fire, 1)
-    base = A.T.astype(np.float32) @ rate  # expected target spikes without the conditioning
+    usual rate. spikes is (T, n) bool, dense or scipy sparse. A unit that never fires gets nan."""
+    S = _csr(spikes)
+    T = S.shape[0]
+    rate = np.asarray(S.sum(0)).ravel() / T
+    C = (S[:-1].T @ S[1:]).tocsr()  # C[j, i] = steps where j fired and i fired one step later
+    At = A.T.astype(np.float32)  # At[j, i] = 1 if j -> i
+    n_fire = np.asarray(S[:-1].sum(0)).ravel()
+    after = np.asarray(C.multiply(At).sum(1)).ravel() / np.maximum(n_fire, 1)
+    base = At @ rate  # expected target spikes without the conditioning
     out = after - base
     out[n_fire == 0] = np.nan
     return out
+
+
+def phase_locking(spikes, period, t0=0):
+    """How strongly each unit's firing depends on the phase of a stimulus with this period:
+    the chi-square of its spike counts over the `period` phases, divided by the degrees of
+    freedom. About 1 when the firing ignores the phase (Poisson), larger when it follows it;
+    nan for a unit with fewer than 2 * period spikes."""
+    from scipy import sparse
+
+    S = _csr(spikes)
+    T = S.shape[0]
+    ph = (np.arange(T) + t0) % period
+    P = sparse.csr_matrix((np.ones(T, np.float32), (ph, np.arange(T))), shape=(period, T))
+    counts = np.asarray((P @ S).todense())  # (period, n)
+    occ = np.bincount(ph, minlength=period)[:, None].astype(float)
+    total = counts.sum(0)
+    expect = occ / T * total[None, :]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        chi = ((counts - expect) ** 2 / expect).sum(0) / (period - 1)
+    chi[total < 2 * period] = np.nan
+    return chi
 
 
 def by_distance(values, dist, max_d=None):

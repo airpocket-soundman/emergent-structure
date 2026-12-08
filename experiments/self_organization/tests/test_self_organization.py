@@ -69,3 +69,52 @@ def test_avalanches_and_measures():
     for t in range(1, 2000):
         a[t] = 0.9 * a[t - 1] + 1
     assert abs(M.branching_ratio(a) - 0.9) < 1e-6
+
+
+def test_spatial_substrate_only_connects_neighbours():
+    from experiments.self_organization.spatial import SpatialConfig, SpatialSubstrate, allowed_pairs
+
+    post, pre = allowed_pairs(8, 1.5)
+    x, y = np.divmod(np.arange(64), 8)
+    dy = np.minimum(np.abs(y[post] - y[pre]), 8 - np.abs(y[post] - y[pre]))
+    assert ((x[post] - x[pre]) ** 2 + dy ** 2 <= 1.5 ** 2).all() and (post != pre).all()
+    assert np.bincount(post, minlength=64)[8:56].tolist() == [8] * 48  # interior columns: 8 neighbours
+    assert np.bincount(post, minlength=64)[0] == 5  # the left edge (open in x)
+    cfg = SpatialConfig(side=8, radius=1.5, spread=0.0, width=0.3, inertia=0.0, eta_home=0, eta_hebb=0)
+    s = SpatialSubstrate(cfg)
+    assert cfg.n == 64 and cfg.n_in == 8 and s.boundary[:8].all() and not s.boundary[8:].any()
+    s.c[:] = 0.6
+    s.plastic()
+    assert s.A.sum() == len(post)
+    s.c[:] = 0.3
+    s.plastic()
+    assert s.a.all()  # inside the loop
+    s.c[:] = 0.1
+    s.plastic()
+    assert not s.a.any()
+    # radius 1.5 allows only 8 connections in (w * 8 < 1): too sparse to reach the set point; 2.5 allows 20
+    grown = SpatialSubstrate(SpatialConfig(side=8, radius=2.5, seed=1, stim="random"))
+    grown.run(30000)
+    assert grown.a.sum() > 0 and grown.r.mean() > 0.002  # it grows (settling at the set point takes ~1e5 steps)
+
+
+def test_local_branching_and_phase_locking():
+    from scipy import sparse
+
+    rng = np.random.default_rng(0)
+    T, n = 4000, 3
+    s = np.zeros((T, n), bool)
+    s[:, 0] = rng.random(T) < 0.1
+    s[1:, 1] = s[:-1, 0]  # 0 -> 1 always, one step later
+    s[:, 2] = rng.random(T) < 0.1
+    A = np.zeros((n, n), bool)
+    A[1, 0] = True
+    A[0, 2] = True
+    dense = M.local_branching(s, A)
+    assert np.allclose(dense, M.local_branching(sparse.csr_matrix(s), A))
+    assert dense[0] > 0.8 and abs(dense[2]) < 0.05
+    locked = np.zeros((T, 2), bool)
+    locked[::10, 0] = True  # fires at phase 0 of a 10-step cycle
+    locked[:, 1] = rng.random(T) < 0.1
+    chi = M.phase_locking(locked, 10)
+    assert chi[0] > 50 and chi[1] < 3
