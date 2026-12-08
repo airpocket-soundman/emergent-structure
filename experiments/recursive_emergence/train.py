@@ -121,6 +121,8 @@ def parse_args(argv=None):
     p.add_argument("--topology", choices=["all", "noself", "ff"], default="all")
     p.add_argument("--leak", type=float, default=0.5)
     p.add_argument("--fixed-leak", action="store_true")
+    p.add_argument("--in-blocks", type=int, default=0, help="only the first N blocks read the inputs (0 = all)")
+    p.add_argument("--out-blocks", type=int, default=0, help="only the last N blocks are read out (0 = all)")
     p.add_argument("--iters", type=int, default=3000)
     p.add_argument("--lr", type=float, default=3e-3)
     p.add_argument("--gate-lr-mult", type=float, default=10.0)
@@ -157,7 +159,8 @@ def main(argv=None):
 
     task = LogicTask.from_args(args)
     cfg = RecurrentConfig(n_blocks=args.blocks, dim=args.dim, n_sources=task.n_sources, steps=args.steps,
-                          topology=args.topology, leak_init=args.leak, learn_leak=not args.fixed_leak)
+                          topology=args.topology, leak_init=args.leak, learn_leak=not args.fixed_leak,
+                          n_in_blocks=args.in_blocks, n_out_blocks=args.out_blocks)
     model = RecurrentBlockNet(cfg).to(dev)
     provenance = {"commit": git_commit(), "torch": torch.__version__, "python": platform.python_version(),
                   "device": str(dev), "deterministic_note": "CUDA einsum may be non-deterministic"}

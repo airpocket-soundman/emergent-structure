@@ -15,6 +15,9 @@ G = sigmoid(logit) is "is there a connection", tanh(w) a signed strength in
 k_i is the hard block mask used for pruning and interventions: a masked block
 is held at zero from the start (zero ablation).
 
+With n_in_blocks / n_out_blocks set, only some blocks touch the inputs or the readout, so the
+others form an interior reached only through other blocks (the boundary of H17).
+
 Topologies (which connections exist at all) for comparison groups:
     "all"     every direction, self-loops included (the default)
     "noself"  every direction, no self-loops
@@ -43,6 +46,11 @@ class RecurrentConfig:
     learn_leak: bool = True
     gate_init: float = 1.0
     gate_noise: float = 0.5
+    # boundary and interior (H17): only the first n_in_blocks read the input sources and only
+    # the last n_out_blocks are read out; 0 = every block touches the inputs / the readout.
+    # Which block ends up doing what inside is still learnt; this only fixes where the world is.
+    n_in_blocks: int = 0
+    n_out_blocks: int = 0
 
     def to_dict(self):
         return asdict(self)
@@ -86,6 +94,10 @@ class RecurrentBlockNet(nn.Module):
         self.register_buffer("bb_keep", torch.ones(n, n))
         self.register_buffer("out_keep", torch.ones(n))
         self.register_buffer("block_keep", torch.ones(n))
+        if cfg.n_in_blocks:
+            self.in_keep[cfg.n_in_blocks:] = 0
+        if cfg.n_out_blocks:
+            self.out_keep[: n - cfg.n_out_blocks] = 0
 
     @staticmethod
     def _topology_mask(topology, n):
@@ -117,7 +129,10 @@ class RecurrentBlockNet(nn.Module):
     def sparsity_penalty(self):
         g = self.gates()
         n_bb = self.bb_mask.sum().clamp(min=1)
-        return g["in"].mean() + g["bb"].sum() / n_bb + g["out"].mean() + g["use"].mean()
+        # averaged over the gates that can exist, so lam means the same with or without an interior
+        n, s = self.cfg.n_blocks, self.cfg.n_sources
+        n_in, n_out = (self.cfg.n_in_blocks or n) * s, self.cfg.n_out_blocks or n
+        return g["in"].sum() / n_in + g["bb"].sum() / n_bb + g["out"].sum() / n_out + g["use"].mean()
 
     # ---- dynamics ----------------------------------------------------------
     def sources(self, u):  # u: (b, S) -> (b, S, d)

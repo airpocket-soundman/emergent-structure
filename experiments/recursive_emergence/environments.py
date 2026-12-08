@@ -7,6 +7,13 @@ The environment alone knows how the answer is made:
     goal "or_and":  y = (p0 OR  p1) AND (p2 OR  p3)
     goal "and_and": y = (p0 AND p1) AND (p2 AND p3)
     goal "or_or":   y = (p0 OR  p1) OR  (p2 OR  p3)
+    goal "and_or_x": y = (p0 AND p2) OR  (p1 AND p3)   <- the pairs grouped the other way
+    goal "or_and_x": y = (p0 OR  p2) AND (p1 OR  p3)
+
+and_or, or_and, and_or_x and or_and_x make a 2 x 2 of two switches at two levels of the
+answer: how the pairs are grouped (01|23 or 02|13, which XORs meet first) and how the groups
+are combined (AND-OR or OR-AND). With the goal cue the network sees only which of the four
+goals is asked (one-hot), not the two factors; ``goal_factors`` is for the analysis only.
 
 All goals share the four XOR sub-problems; they differ only in how the XORs are
 combined. Switching between goals that share sub-problems is Kashtan & Alon's
@@ -22,7 +29,7 @@ import torch
 
 N_BITS = 8
 N_PAIRS = 4
-GOALS = ("and_or", "or_and", "and_and", "or_or")
+GOALS = ("and_or", "or_and", "and_and", "or_or", "and_or_x", "or_and_x")
 
 
 def all_inputs() -> torch.Tensor:
@@ -39,15 +46,21 @@ def pairs(x: torch.Tensor) -> torch.Tensor:
 
 def goal_output(x: torch.Tensor, goal: str) -> torch.Tensor:
     p = pairs(x).bool()
-    left_and, right_and = p[:, 0] & p[:, 1], p[:, 2] & p[:, 3]
-    left_or, right_or = p[:, 0] | p[:, 1], p[:, 2] | p[:, 3]
+    a, b, c, d = (0, 2, 1, 3) if goal.endswith("_x") else (0, 1, 2, 3)
+    left_and, right_and = p[:, a] & p[:, b], p[:, c] & p[:, d]
+    left_or, right_or = p[:, a] | p[:, b], p[:, c] | p[:, d]
     y = {
         "and_or": left_and | right_and,
         "or_and": left_or & right_or,
         "and_and": left_and & right_and,
         "or_or": left_or | right_or,
-    }[goal]
+    }[goal.removesuffix("_x")]
     return y.float()
+
+
+def goal_factors(goal: str) -> dict:
+    """The two switches behind a goal (environment side, for the analysis only)."""
+    return {"grouping": "02|13" if goal.endswith("_x") else "01|23", "rule": goal.removesuffix("_x")}
 
 
 def sensitive_to_pair(x: torch.Tensor, goal: str, k: int) -> torch.Tensor:

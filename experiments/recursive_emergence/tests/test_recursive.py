@@ -269,3 +269,33 @@ def test_goal_selector_test_needs_the_cue_and_reports_every_open_block():
         for k in ("transfer", "code_transfer", "ko_follow", "ko_agree", "ko_ignored"):
             assert 0.0 <= r[k] <= 1.0
         assert 0.0 <= r["code_purity"] <= 1.0 + 1e-6
+
+
+def test_interior_blocks_never_touch_the_inputs_or_the_readout():
+    from experiments.recursive_emergence.model import RecurrentBlockNet, RecurrentConfig
+
+    torch.manual_seed(0)
+    full = RecurrentBlockNet(RecurrentConfig(n_blocks=8, dim=4))
+    m = RecurrentBlockNet(RecurrentConfig(n_blocks=8, dim=4, n_in_blocks=2, n_out_blocks=3))
+    g = m.gates()
+    assert g["in"][2:].abs().sum() == 0 and g["in"][:2].min() > 0
+    assert g["out"][:5].abs().sum() == 0 and g["out"][5:].min() > 0
+    m.prune(0.05)  # the boundary survives pruning and a reload
+    m2 = RecurrentBlockNet(m.cfg)
+    m2.load_state_dict(m.state_dict())
+    assert m2.gates()["in"][2:].abs().sum() == 0
+    # the penalty is averaged over the gates that can exist: all-boundary keeps the old value
+    gf = full.gates()
+    old = gf["in"].mean() + gf["bb"].sum() / full.bb_mask.sum() + gf["out"].mean() + gf["use"].mean()
+    assert torch.isclose(full.sparsity_penalty(), old)
+
+
+def test_hops_counts_edges_from_the_start_blocks():
+    import numpy as np
+
+    from experiments.recursive_emergence.nested import hops
+
+    # 0 -> 1 -> 2, 3 unreachable
+    adj = [[False, True, False, False], [False, False, True, False], [False] * 4, [False] * 4]
+    assert hops(adj, [0]) == [0, 1, 2, np.inf]
+    assert hops(adj, [0, 2]) == [0, 1, 0, np.inf]

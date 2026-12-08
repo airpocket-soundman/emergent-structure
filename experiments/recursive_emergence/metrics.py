@@ -79,10 +79,11 @@ class _BlocksOff:
 def features(x, goal):
     """Environment-side intermediate quantities for probing (never shown to the network)."""
     p = pairs(x)
-    if goal in ("and_or", "and_and"):
-        left, right = p[:, 0] * p[:, 1], p[:, 2] * p[:, 3]
+    a, b, c, d = (0, 2, 1, 3) if goal.endswith("_x") else (0, 1, 2, 3)
+    if goal.removesuffix("_x") in ("and_or", "and_and"):
+        left, right = p[:, a] * p[:, b], p[:, c] * p[:, d]
     else:
-        left, right = torch.maximum(p[:, 0], p[:, 1]), torch.maximum(p[:, 2], p[:, 3])
+        left, right = torch.maximum(p[:, a], p[:, b]), torch.maximum(p[:, c], p[:, d])
     cols = [p[:, k] for k in range(N_PAIRS)] + [left, right, goal_output(x, goal)]
     names = [f"p{k}" for k in range(N_PAIRS)] + ["left", "right", "y"]
     return torch.stack(cols, 1), names
@@ -397,7 +398,7 @@ def _run_with_override(model, u, override=None):
 
 
 @torch.no_grad()
-def goal_selector_test(model, task, threshold=0.05):
+def goal_selector_test(model, task, threshold=0.05, goals=None):
     """Does one block carry *which* goal is asked, apart from the blocks that compute the pairs?
 
     Needs two goals and the goal cue (task.context). On the inputs where the two goals give
@@ -417,13 +418,14 @@ def goal_selector_test(model, task, threshold=0.05):
 
     Nothing here names a block as a selector beforehand; every open block gets the same test.
     """
-    if not task.context or len(task.goals) != 2:
-        raise ValueError("goal_selector_test needs two goals and the goal cue")
+    goals = tuple(task.goals) if goals is None else tuple(goals)
+    if not task.context or len(goals) != 2 or not set(goals) <= set(task.goals):
+        raise ValueError("goal_selector_test needs the goal cue and two of the task's goals")
     model.eval()
-    g0, g1 = task.goals
+    g0, g1 = goals
     x = task.x
-    y = {g: goal_output(x, g) for g in task.goals}
-    u = {g: task.encode(x, g) for g in task.goals}
+    y = {g: goal_output(x, g) for g in goals}
+    u = {g: task.encode(x, g) for g in goals}
     dis = y[g0] != y[g1]
     agr = ~dis
 
@@ -436,14 +438,14 @@ def goal_selector_test(model, task, threshold=0.05):
         return float((hit[cls == 1].mean() + hit[cls == 0].mean()) / 2)
 
     def summary(out):
-        pred = {g: (out[g] > 0).float() for g in task.goals}
-        follow = np.mean([pred[g][dis].eq(y[g][dis]).float().mean().item() for g in task.goals])
-        agree = np.mean([pred[g][agr].eq(y[g][agr]).float().mean().item() for g in task.goals])
+        pred = {g: (out[g] > 0).float() for g in goals}
+        follow = np.mean([pred[g][dis].eq(y[g][dis]).float().mean().item() for g in goals])
+        agree = np.mean([pred[g][agr].eq(y[g][agr]).float().mean().item() for g in goals])
         ignored = pred[g0][dis].eq(pred[g1][dis]).float().mean().item()
         return float(follow), float(agree), float(ignored)
 
     base, states = {}, {}
-    for g in task.goals:
+    for g in goals:
         base[g], states[g] = _run_with_override(model, u[g])
     follow0, agree0, _ = summary(base)
     active = _active(model, threshold)
@@ -464,7 +466,7 @@ def goal_selector_test(model, task, threshold=0.05):
             code.append(towards(out, src_g))
             purity.append((shift.pow(2).sum() / delta.pow(2).sum(-1).sum(-1).mean().clamp(min=1e-12)).item())
         with _BlocksOff(model, [i]):
-            follow, agree, ignored = summary({g: model(u[g]).squeeze(-1) for g in task.goals})
+            follow, agree, ignored = summary({g: model(u[g]).squeeze(-1) for g in goals})
         rows.append({"block": i, "transfer": float(np.mean(tr)), "code_transfer": float(np.mean(code)),
                      "code_purity": float(np.mean(purity)),
                      "ko_follow": follow, "ko_agree": agree, "ko_ignored": ignored,
