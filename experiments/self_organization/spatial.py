@@ -1,6 +1,7 @@
 """Substrate v2 laid out in space, so that the interior can lie many connections away from the boundary.
 
-The units sit on a side x side grid (periodic in y, open in x). A connection j -> i can only form
+The units sit on a side x side grid (periodic in y, open in x; with periodic_x also periodic in x,
+so the grid is a torus, the boundary is a band around it and has no opposite edge). A connection j -> i can only form
 when i and j are at most `radius` apart; that is a physical limit on reach (like axon length), not
 a role: which of the allowed connections form is still left to homeostasis and Hebb, exactly as in
 substrate.py. The boundary is the left column (x < boundary_cols); stimuli and both rules are the
@@ -23,14 +24,15 @@ class SpatialConfig(Config):
     side: int = 32
     radius: float = 3.0
     boundary_cols: int = 1
+    periodic_x: bool = False
 
     def __post_init__(self):
         self.n = self.side * self.side
         self.n_in = self.side * self.boundary_cols
 
 
-def allowed_pairs(side, radius):
-    """(post, pre) of every pair at most `radius` apart; y wraps around, x does not."""
+def allowed_pairs(side, radius, periodic_x=False):
+    """(post, pre) of every pair at most `radius` apart; y wraps around, x only with periodic_x."""
     x, y = np.divmod(np.arange(side * side), side)
     r = int(np.floor(radius))
     post, pre = [], []
@@ -38,7 +40,7 @@ def allowed_pairs(side, radius):
         for dy in range(-r, r + 1):
             if (dx, dy) == (0, 0) or dx * dx + dy * dy > radius * radius:
                 continue
-            xs = x + dx
+            xs = (x + dx) % side if periodic_x else x + dx
             ok = (xs >= 0) & (xs < side)
             j = xs[ok] * side + (y[ok] + dy) % side
             post.append(np.flatnonzero(ok))
@@ -53,7 +55,7 @@ class SpatialSubstrate(Substrate):
         self.cfg = cfg
         n = cfg.n
         self.rng = np.random.default_rng(cfg.seed)
-        self.post, self.pre = allowed_pairs(cfg.side, cfg.radius)
+        self.post, self.pre = allowed_pairs(cfg.side, cfg.radius, cfg.periodic_x)
         m = len(self.post)
         key = self.post * cfg.n + self.pre  # sorted (allowed_pairs sorts by post, then pre)
         self.rev = np.searchsorted(key, self.pre * cfg.n + self.post)  # the pair i -> j of every j -> i
@@ -69,8 +71,11 @@ class SpatialSubstrate(Substrate):
         self.n_on = np.zeros(m, np.int32)
         self.n_off = np.zeros(m, np.int32)
         self.t = 0
-        self.x = np.arange(n) // cfg.side  # column: distance from the boundary in space
+        self.x = np.arange(n) // cfg.side  # column
         self.boundary = self.x < cfg.boundary_cols
+        b = cfg.boundary_cols
+        # distance from the boundary in columns (on the torus: the shorter way round)
+        self.dist = np.minimum(np.maximum(self.x - b + 1, 0), cfg.side - self.x) if cfg.periodic_x else self.x
         self.groups = np.array_split(np.arange(cfg.n_in), cfg.n_groups)
 
     @property

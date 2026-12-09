@@ -160,3 +160,18 @@ def test_spatial_hebb_window_runs():
     sub = SpatialSubstrate(SpatialConfig(side=8, radius=2.5, hebb_mode="diff", hebb_window=10.0, seed=1))
     sub.run(2000)
     assert np.isfinite(sub.c).all() and sub.tr.max() > 0
+
+
+def test_periodic_x_makes_a_torus_and_measures_distance_both_ways():
+    from experiments.self_organization.spatial import SpatialConfig, SpatialSubstrate, allowed_pairs
+
+    side, r = 8, 2.5
+    open_, torus = allowed_pairs(side, r), allowed_pairs(side, r, periodic_x=True)
+    assert len(torus[0]) > len(open_[0])  # the columns at x = 0 and x = side - 1 now meet
+    deg = np.bincount(torus[0], minlength=side * side)
+    assert (deg == deg[0]).all()  # every unit has the same neighbours on a torus
+    sub = SpatialSubstrate(SpatialConfig(side=side, radius=r, periodic_x=True))
+    assert sub.dist[0] == 0 and sub.dist[1 * side] == 1 and sub.dist[(side - 1) * side] == 1
+    assert sub.dist.max() == side // 2
+    sub_open = SpatialSubstrate(SpatialConfig(side=side, radius=r))
+    assert (sub_open.dist == sub_open.x).all()

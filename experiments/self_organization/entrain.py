@@ -30,17 +30,18 @@ from .waves import RANGES, connection_measures, locking_by_column, ratio, strong
 
 
 def x_profile(sub):
-    """Per column of the sender: (away from the boundary - towards it) / connections that change column."""
+    """Per column of the sender: (away from the boundary - towards it) / connections that change
+    the distance from the boundary (sub.dist; on the torus the shorter way round)."""
     side = sub.cfg.side
-    xq, xp = sub.post[sub.a] // side, sub.pre[sub.a] // side
-    a = np.bincount(xp[xq > xp], minlength=side)
-    b = np.bincount(xp[xq < xp], minlength=side)
+    dq, dp, xp = sub.dist[sub.post[sub.a]], sub.dist[sub.pre[sub.a]], sub.pre[sub.a] // side
+    a = np.bincount(xp[dq > dp], minlength=side)
+    b = np.bincount(xp[dq < dp], minlength=side)
     return [round(float(v), 3) for v in (a - b) / np.maximum(a + b, 1)]
 
 
 def x_direction(sub):
-    side = sub.cfg.side
-    xq, xp = sub.post[sub.a] // side, sub.pre[sub.a] // side
+    """As x_profile, per range of distances of the sender from the boundary (waves.RANGES)."""
+    xq, xp = sub.dist[sub.post[sub.a]], sub.dist[sub.pre[sub.a]]
     return {f"{a}-{b}": ratio(((xp >= a) & (xp <= b) & (xq > xp)).sum(), ((xp >= a) & (xp <= b) & (xq < xp)).sum())
             for a, b in RANGES}
 
@@ -73,18 +74,18 @@ def entrained(log, col=20, thr=5.0, last=5):
     return np.mean([w["lock"][col] > thr for w in log[-last:]]) > 0.5
 
 
-def figure(rs, out):
+def figure(rs, out, lock_col=20):
     import matplotlib
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    panels = [("lock20", "locking at column 20", True), ("lock1", "locking at column 1", True),
+    panels = [("lock20", f"locking at column {lock_col}", True), ("lock1", "locking at column 1", True),
               ("x15", "columns 1-5: connections away from the boundary - towards it", False),
               ("x615", "columns 6-15: connections away from the boundary - towards it", False),
               ("chir", "interior (columns 6-15): direction of the connections in y", False),
               ("period", "period of the total activity (steps)", False)]
-    get = {"lock20": lambda w: w["lock"][20], "lock1": lambda w: w["lock"][1], "chir": lambda w: w["chirality"]["6-15"],
+    get = {"lock20": lambda w: w["lock"][lock_col], "lock1": lambda w: w["lock"][1], "chir": lambda w: w["chirality"]["6-15"],
            "band0": lambda w: w["band_dir"]["0-0"],
            "x15": lambda w: w["xdir"]["1-5"], "x615": lambda w: w["xdir"]["6-15"], "out0": lambda w: w["out0"],
            "period": lambda w: w["period"] if w["period_strength"] > 0.1 else np.nan}
@@ -94,7 +95,7 @@ def figure(rs, out):
         for r in rs:
             if r["config"]["hebb_window"] != win:
                 continue
-            ent = entrained(r["log"])
+            ent = entrained(r["log"], col=lock_col)
             t = [w["t"] / 1e3 for w in r["log"]]
             for k, (key, title, logy) in enumerate(panels):
                 ax = axes[k, c]
@@ -108,7 +109,7 @@ def figure(rs, out):
                         ax.axhline(60 * m, color="#bbbbbb", lw=0.8, ls=":")
                 ax.grid(alpha=0.2)
         axes[-1, c].set_xlabel("step (x1000)", fontsize=8)
-    fig.suptitle("structured stimulus, one line per seed; orange: entrained at the end (locking at column 20 > 5)", fontsize=9)
+    fig.suptitle(f"{rs[0]['config']['stim']} stimulus, one line per seed; orange: entrained at the end (locking at column {lock_col} > 5)", fontsize=9)
     fig.tight_layout()
     fig.savefig(Path(out) / "entrain.png", dpi=100)
     plt.close(fig)
@@ -123,22 +124,25 @@ def main(argv=None):
     p.add_argument("--steps", type=int, default=400_000)
     p.add_argument("--every", type=int, default=10_000)
     p.add_argument("--radius", type=float, default=3.0)
+    p.add_argument("--periodic-x", action="store_true", help="the grid is a torus (no edge opposite the boundary)")
+    p.add_argument("--lock-col", type=int, default=20, help="column whose locking decides 'entrained'")
     p.add_argument("--jobs", type=int, default=1)
     args = p.parse_args(argv)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    jobs = [(SpatialConfig(side=32, radius=args.radius, stim=args.stim, hebb_mode="diff", hebb_window=w, seed=s),
+    jobs = [(SpatialConfig(side=32, radius=args.radius, stim=args.stim, hebb_mode="diff", hebb_window=w, seed=s,
+                           periodic_x=args.periodic_x),
              args.steps, args.every, out / f"{args.stim}_win{w:g}_s{s}.json") for w in args.windows for s in args.seeds]
     from concurrent.futures import ProcessPoolExecutor
 
     with ProcessPoolExecutor(args.jobs) as ex:
         list(ex.map(track, jobs))
     rs = [json.loads(f.read_text(encoding="utf-8")) for f in sorted(out.glob("*.json"))]
-    figure(rs, out)
+    figure(rs, out, args.lock_col)
     for r in rs:
         c, log = r["config"], r["log"]
-        print(c["stim"], c["hebb_window"], c["seed"], "entrained" if entrained(log) else "-",
-              " ".join(f"{w['lock'][20]:.0f}" for w in log))
+        print(c["stim"], c["hebb_window"], c["seed"], "entrained" if entrained(log, col=args.lock_col) else "-",
+              " ".join(f"{w['lock'][args.lock_col]:.0f}" for w in log))
 
 
 if __name__ == "__main__":
