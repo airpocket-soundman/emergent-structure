@@ -7,6 +7,7 @@ growth: every --every steps, from the spikes of that window and the connections 
   period      of the total activity (autocorrelation peak) and its strength
   xdir        direction of the connections in x, per range of columns of the sender:
               (away from the boundary - towards it) / all connections that change column
+  xprof       the same per column; rate_col the firing rate per column
   rate, in_degree, out0 (connections from the boundary column into the grid)
 
 The runs use the same seeds and the same random sequence as waves.py, so at --steps = 200000 they
@@ -26,6 +27,15 @@ import numpy as np
 
 from .spatial import SpatialConfig, SpatialSubstrate
 from .waves import RANGES, connection_measures, locking_by_column, ratio, strongest_period
+
+
+def x_profile(sub):
+    """Per column of the sender: (away from the boundary - towards it) / connections that change column."""
+    side = sub.cfg.side
+    xq, xp = sub.post[sub.a] // side, sub.pre[sub.a] // side
+    a = np.bincount(xp[xq > xp], minlength=side)
+    b = np.bincount(xp[xq < xp], minlength=side)
+    return [round(float(v), 3) for v in (a - b) / np.maximum(a + b, 1)]
 
 
 def x_direction(sub):
@@ -50,7 +60,8 @@ def track(job):
         chir, band = connection_measures(sub)
         p, ps = strongest_period(S.sum((1, 2)).astype(float))
         out0 = int((sub.a & (sub.pre // side == 0) & (sub.post // side >= 1)).sum())
-        log.append({"t": sub.t, "lock": locking_by_column(S, period, t0, side), "chirality": chir, "band_dir": band, "xdir": x_direction(sub),
+        log.append({"t": sub.t, "lock": locking_by_column(S, period, t0, side), "chirality": chir, "band_dir": band, "xdir": x_direction(sub), "xprof": x_profile(sub),
+                    "rate_col": [round(float(v), 5) for v in S.mean((0, 2))],
                     "period": p, "period_strength": ps, "rate": float(S.mean()),
                     "in_degree": float(sub.a.sum() / cfg.n), "out0": out0})
     Path(path).write_text(json.dumps({"config": cfg.to_dict(), "log": log}), encoding="utf-8")
