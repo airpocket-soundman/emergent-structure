@@ -175,3 +175,43 @@ def test_periodic_x_makes_a_torus_and_measures_distance_both_ways():
     assert sub.dist.max() == side // 2
     sub_open = SpatialSubstrate(SpatialConfig(side=side, radius=r))
     assert (sub_open.dist == sub_open.x).all()
+
+
+def test_pong_hits_when_the_paddle_covers_the_ball_and_pauses_for_feedback():
+    from experiments.self_organization.closed_loop import Game, Pong
+
+    g = Game(height=8, width=4, paddle=2, feedback="dishbrain")
+    p = Pong(g, np.random.default_rng(0))
+    p.bx, p.by, p.vx, p.vy = 1, 3, -1, 1  # next ball step: row 4, column 0
+    p.paddle_y = 3  # covers rows 3 and 4
+    p.ball_step(t=100)
+    assert p.hits == 1 and p.fb_kind == "predictable" and p.pause == g.fb_steps
+    assert p.bx == g.width - 1 and p.vx == -1  # served again from the back wall
+    p.pause = 0
+    p.bx, p.by, p.vx, p.vy = 1, 3, -1, 1
+    p.paddle_y = 0  # covers rows 0 and 1
+    p.ball_step(t=200)
+    assert p.misses == 1 and p.fb_kind == "unpredictable"
+    assert p.events == [(100, 1), (200, 0)]
+    p.move(up=5, down=1)
+    assert p.paddle_y == 0  # already at the top
+    p.move(up=0, down=3)
+    assert p.paddle_y == 1
+
+
+def test_closed_loop_substrate_reads_the_motor_column_and_drives_the_sensory_one():
+    from experiments.self_organization.closed_loop import ClosedLoopSubstrate, Game
+    from experiments.self_organization.spatial import SpatialConfig
+
+    cfg = SpatialConfig(side=8, radius=2.5, stim="random", seed=0)
+    sub = ClosedLoopSubstrate(cfg, Game(height=4, width=4, paddle=1), game_start=10)
+    ext = sub.external(0)
+    assert np.allclose(ext[sub.sensory], cfg.h0 + cfg.h_in) and np.allclose(ext[8:], cfg.h0)
+    sub.run(10)
+    ext = sub.external(sub.t)
+    rows = cfg.side // 4
+    ball = sub.sensory[sub.pong.by * rows:(sub.pong.by + 1) * rows]
+    assert np.allclose(ext[ball], cfg.h0 + sub.game_cfg.h_ball)
+    assert ext[sub.sensory].sum() > ext[ball].sum()  # only the ball's rows get the extra drive
+    sub.run(3000)
+    assert sub.pong.hits + sub.pong.misses > 0
