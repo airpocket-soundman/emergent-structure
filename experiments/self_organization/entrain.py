@@ -147,3 +147,19 @@ def main(argv=None):
 
 if __name__ == "__main__":
     main()
+
+
+def torus_state(xprof, thr=0.2):
+    """listen | speak | rotate | other, from the x-direction profile of a torus run: mean over the
+    columns 2-13 (one side of the boundary) and 19-30 (the other side), away from the boundary and
+    the opposite column (both trivially one-way)."""
+    side = len(xprof)
+    a = float(np.mean(xprof[2:side // 2 - 2]))
+    b = float(np.mean(xprof[side // 2 + 3:side - 1]))
+    if a > thr and b > thr:
+        return "listen"
+    if a < -thr and b < -thr:
+        return "speak"
+    if (a > thr and b < -thr) or (a < -thr and b > thr):
+        return "rotate"
+    return "other"
