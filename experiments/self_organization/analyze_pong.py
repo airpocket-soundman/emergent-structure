@@ -33,7 +33,8 @@ def load(root):
         r = json.loads(f.read_text(encoding="utf-8"))
         r["_path"] = str(f)
         rule = "diff30" if r["config"]["hebb_mode"] == "diff" else "ratio"
-        g[(rule, r["game"]["feedback"])].append(r)
+        fb = r["game"]["feedback"] + ("+flip" if r["game"].get("flip") else "")
+        g[(rule, fb)].append(r)
     return g
 
 
@@ -50,8 +51,9 @@ def main(argv=None):
              "| p(最後、DishBrain との比較) | σ̂ ゲーム前 | σ̂ ゲーム中 | 発火率 ゲーム中 |",
              "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     late = {}
+    labels = sorted({k[1] for k in g}, key=lambda f: (f.endswith("+flip") is False, FEEDBACKS.index(f.split("+")[0])))
     for rule in ("ratio", "diff30"):
-        for fb in FEEDBACKS:
+        for fb in labels:
             rs = g.get((rule, fb))
             if not rs:
                 continue
@@ -66,8 +68,9 @@ def main(argv=None):
             s1 = np.nanmean([np.nanmean([w["sigma_hat"] for w in r["windows"]]) for r in rs])
             rt = np.nanmean([np.nanmean([w["rate"] for w in r["windows"]]) for r in rs])
             pd = "—"
-            if fb != "dishbrain" and (rule, "dishbrain") in late:
-                pd = f"{mannwhitneyu(late[(rule, 'dishbrain')], lt).pvalue:.2f}"
+            ref = "dishbrain" + ("+flip" if fb.endswith("+flip") else "")
+            if fb != ref and (rule, ref) in late:
+                pd = f"{mannwhitneyu(late[(rule, ref)], lt).pvalue:.2f}"
             lines.append(f"| {rule} | {fb} | {len(rs)} | {tot:.3f} | {e.mean():.3f} | {lt.mean():.3f} | {d.mean():+.3f} "
                          f"| {(d > 0).sum()} / {len(d)} | {pw:.2f} | {pd} | {s0:.3f} | {s1:.3f} | {rt:.4f} |")
     text = "\n".join(lines) + "\n"
@@ -79,7 +82,8 @@ def main(argv=None):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    colors = {"dishbrain": "#d0602a", "silent": "#8a8a8a", "shuffled": "#2f6fb0", "open_loop": "#5a9e4b"}
+    base = {"dishbrain": "#d0602a", "silent": "#8a8a8a", "shuffled": "#2f6fb0", "open_loop": "#5a9e4b"}
+    colors = {f: base[f.split("+")[0]] for f in labels}
     fig, axes = plt.subplots(1, 2, figsize=(11, 3.8), sharey=True)
     for ax, rule in zip(axes, ("ratio", "diff30")):
         for fb, col in colors.items():
@@ -90,7 +94,8 @@ def main(argv=None):
             h = np.array([[w["hit_rate"] for w in r["windows"]] for r in rs])
             m = np.nanmean(h, 0)
             se = np.nanstd(h, 0) / np.sqrt(len(rs))
-            ax.plot(t, m, "-", color=col, lw=2, label=fb)
+            ax.plot(t, m, "-" if fb.endswith("+flip") or not any(x.endswith("+flip") for x in labels) else "--",
+                    color=col, lw=2, label=fb)
             ax.fill_between(t, m - se, m + se, color=col, alpha=0.15, lw=0)
         ax.axhline(rs[0]["game"]["paddle"] / rs[0]["game"]["height"], color="#444444", lw=0.8, ls=":")
         ax.set_title(f"Hebb rule: {rule}", fontsize=9)

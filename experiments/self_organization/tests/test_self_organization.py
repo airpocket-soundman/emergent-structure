@@ -215,3 +215,30 @@ def test_closed_loop_substrate_reads_the_motor_column_and_drives_the_sensory_one
     assert ext[sub.sensory].sum() > ext[ball].sum()  # only the ball's rows get the extra drive
     sub.run(3000)
     assert sub.pong.hits + sub.pong.misses > 0
+
+
+def test_closed_loop_motor_column_and_flip():
+    from experiments.self_organization.closed_loop import ClosedLoopSubstrate, Game
+    from experiments.self_organization.spatial import SpatialConfig
+
+    cfg = SpatialConfig(side=8, radius=2.5, stim="random", seed=0)
+    a = ClosedLoopSubstrate(cfg, Game(motor_col=2), game_start=0)
+    b = ClosedLoopSubstrate(cfg, Game(motor_col=2, flip=True), game_start=0)
+    assert list(a.motor_up) == [16, 17, 18, 19] and list(a.motor_down) == [20, 21, 22, 23]
+    assert list(b.motor_up) == list(a.motor_down) and list(b.motor_down) == list(a.motor_up)
+    assert list(ClosedLoopSubstrate(cfg, Game(), game_start=0).motor_up) == [56, 57, 58, 59]
+
+
+def test_relative_sense_codes_the_ball_seen_from_the_paddle():
+    from experiments.self_organization.closed_loop import ClosedLoopSubstrate, Game
+    from experiments.self_organization.spatial import SpatialConfig
+
+    sub = ClosedLoopSubstrate(SpatialConfig(side=8, radius=2.5, stim="random", seed=0),
+                              Game(height=8, width=4, paddle=2, sense="relative"), game_start=0)
+    p = sub.pong
+    p.paddle_y, p.by = 3, 4  # level with the paddle's centre (rows 3-4, centre row 4)
+    assert sub.relative_bin() == 4
+    p.by = 0
+    assert sub.relative_bin() == 0  # far above
+    p.by = 7
+    assert sub.relative_bin() == 7  # below

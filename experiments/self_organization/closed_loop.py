@@ -1,19 +1,27 @@
 """Plan step C, first slice: the spatial substrate in a closed loop with a Pong-like game, and
 outcome feedback of the DishBrain kind (Kagan et al., Neuron 2022).
 
-Layout (open grid, side x side): the sensory units are column 0, the motor units column side - 1;
-the interior lies between them. Nothing else is given a role.
+Layout (open grid, side x side): the sensory units are column 0, the motor units column motor_col
+(by default side - 1); the interior lies between them. Nothing else is given a role.
 
 Game: a ball moves on an H x W field (one cell per ball_every steps) and bounces off the top, the
 bottom and the back wall. When it reaches the paddle's side, it is a hit if the paddle (P cells
 tall) covers its row, else a miss. After either, the game pauses for fb_steps steps of feedback,
 then the ball restarts at the back wall towards the paddle, in a random row and direction.
 
-Sensing: while the game runs, the sensory rows matching the ball's row get extra drive h_ball
-(place code; DishBrain also coded the distance by frequency, left out here).
+Sensing: while the game runs, sensory rows get extra drive h_ball (place code; DishBrain also coded
+the distance by frequency, left out here). sense = "absolute": the rows of the ball's row.
+sense = "relative": the rows of the ball's row seen from the paddle (ball row minus the paddle's
+centre, clipped to +-height/2), so the middle rows mean "level with the paddle". With the absolute
+code the paddle's own position is not sensed, and no policy of the ball's row alone beats chance
+(the paddle sticks to the top or the bottom), so nothing can be learnt; the relative code is the
+paddle's own view of the ball.
 
 Motor: every move_every steps, the paddle moves one cell up if the upper half of the motor column
-fired more than the lower half over that period, down if less, else stays.
+fired more than the lower half over that period, down if less, else stays. With flip the halves
+are swapped: near the sensory column the layout itself would otherwise give the right direction
+(the upper sensory rows lie next to the upper motor rows), so flipping makes it give the wrong one,
+and only learning can turn it.
 
 Feedback during the pause (all on the sensory column, the same mean drive per unit and step):
   dishbrain    hit: predictable (all sensory units together, a pulse every fb_period steps)
@@ -53,6 +61,10 @@ class Game:
     fb_period: int = 10  # predictable feedback: one pulse every fb_period steps
     h_fb: float = 0.5  # drive of one pulse
     feedback: str = "dishbrain"
+    sense: str = "absolute"  # absolute: the ball's row | relative: the ball's row minus the paddle's centre
+    motor_col: int = -1  # column of the motor units (-1: the last column)
+    motor_width: int = 1  # columns of motor units, from motor_col towards the interior
+    flip: bool = False  # True: the upper half of the motor column moves the paddle down, the lower half up
 
 
 class Pong:
@@ -111,8 +123,11 @@ class ClosedLoopSubstrate(SpatialSubstrate):
         self.pong = Pong(game, np.random.default_rng(cfg.seed + 10_000))
         side = cfg.side
         self.sensory = np.arange(side)  # column 0
-        self.motor_up = (side - 1) * side + np.arange(side // 2)
-        self.motor_down = (side - 1) * side + np.arange(side // 2, side)
+        col = game.motor_col % side
+        cols = [col + k if col + game.motor_width <= side else col - k for k in range(game.motor_width)]
+        upper = np.concatenate([c * side + np.arange(side // 2) for c in cols])
+        lower = np.concatenate([c * side + np.arange(side // 2, side) for c in cols])
+        self.motor_up, self.motor_down = (lower, upper) if game.flip else (upper, lower)
         self.up = self.down = 0
         self.fb_rng = np.random.default_rng(cfg.seed + 20_000)
 
@@ -132,8 +147,15 @@ class ClosedLoopSubstrate(SpatialSubstrate):
                 ext[self.sensory[hit]] += g.h_fb
         else:
             rows = side // g.height
-            ext[self.sensory[p.by * rows:(p.by + 1) * rows]] += g.h_ball
+            b = p.by if g.sense == "absolute" else self.relative_bin()
+            ext[self.sensory[b * rows:(b + 1) * rows]] += g.h_ball
         return ext
+
+    def relative_bin(self):
+        """Ball row minus the paddle's centre, shifted to 0 .. height - 1 (height // 2 = level)."""
+        g, p = self.game_cfg, self.pong
+        rel = p.by - (p.paddle_y + g.paddle // 2)
+        return int(np.clip(rel + g.height // 2, 0, g.height - 1))
 
     def step(self):
         t = self.t
@@ -198,13 +220,24 @@ def main(argv=None):
     p.add_argument("--every", type=int, default=20_000)
     p.add_argument("--side", type=int, default=32)
     p.add_argument("--radius", type=float, default=3.0)
+    p.add_argument("--motor-col", type=int, default=-1)
+    p.add_argument("--motor-width", type=int, default=1)
+    p.add_argument("--move-every", type=int, default=10)
+    p.add_argument("--ball-every", type=int, default=10)
+    p.add_argument("--h-ball", type=float, default=0.05)
+    p.add_argument("--sense", default="absolute")
+    p.add_argument("--flips", nargs="+", type=int, default=[0], help="0: upper half moves up, 1: swapped")
     p.add_argument("--jobs", type=int, default=1)
     args = p.parse_args(argv)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    jobs = [(SpatialConfig(side=args.side, radius=args.radius, stim="random", seed=s, **RULES[r]), Game(feedback=f),
-             args.grow, args.play, args.every, out / f"{r}_{f}_s{s}.json")
-            for r in args.rules for f in args.feedbacks for s in args.seeds]
+    tag = "" if args.motor_col == -1 else f"_m{args.motor_col}"
+    tag += "" if args.sense == "absolute" else f"_{args.sense}"
+    jobs = [(SpatialConfig(side=args.side, radius=args.radius, stim="random", seed=s, **RULES[r]),
+             Game(feedback=f, motor_col=args.motor_col, motor_width=args.motor_width, move_every=args.move_every, ball_every=args.ball_every,
+                  h_ball=args.h_ball, sense=args.sense, flip=bool(fl)), args.grow, args.play, args.every,
+             out / f"{r}_{f}{tag}{'_flip' if fl else ''}_s{s}.json")
+            for r in args.rules for f in args.feedbacks for fl in args.flips for s in args.seeds]
     from concurrent.futures import ProcessPoolExecutor
 
     with ProcessPoolExecutor(args.jobs) as ex:
