@@ -23,6 +23,8 @@
 
 やまびこ側の調査から出てきた検討事項(統合ネットワークの一区画だけを均質にする、器官・機能同時成長説)は [docs/considerations-yamabiko.md](docs/considerations-yamabiko.md) にまとめています。
 
+**研究の候補の一覧**(何を問うか、どこまで進んだか、次に何をするか)は [docs/research-candidates.md](docs/research-candidates.md) にあります。
+
 2026-12-11 に加わった研究仮説(課題の間の演算構造が似ているほど、ネットワークは演算を共有・圧縮しやすく、領域をまたぐ汎化を得やすい)と、それを受けて見直した計画は [docs/structural-similarity.md](docs/structural-similarity.md) にあります。
 
 ## 目的
