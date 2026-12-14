@@ -25,6 +25,8 @@
 
 **研究の候補の一覧**(何を問うか、どこまで進んだか、次に何をするか)は [docs/research-candidates.md](docs/research-candidates.md) にあります。
 
+2026-12-14 に加わった実験の計画(多階層評価による再帰的自己組織化ネットワーク、MSAN)は [docs/msan-research-plan.md](docs/msan-research-plan.md) にあります。局所・集団・全体の評価を同時に効かせ、学習率を規模ごとに変えたネットワークで、機能の集団の創発と再利用を確かめる設計案です。実装はまだです。
+
 2026-12-11 に加わった研究仮説(課題の間の演算構造が似ているほど、ネットワークは演算を共有・圧縮しやすく、領域をまたぐ汎化を得やすい)と、それを受けて見直した計画は [docs/structural-similarity.md](docs/structural-similarity.md) にあります。
 
 ## 目的
